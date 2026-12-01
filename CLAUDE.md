@@ -9,7 +9,8 @@ Pagine AR: https://mariapinack.github.io/ar-poster/p/<id>/  (motore 8th Wall Eng
 3. Genera il target 8th Wall: installa una volta `npm pack @8thwall/image-target-cli` + `npm install --omit=dev` in quella cartella, aggiorna i percorsi in `tools/target8.mjs`, poi `node tools/target8.mjs p/<id>`. Elimina `image-targets/target_original.*` e `target_cropped.*`.
 4. Sostituisci `p/<id>/index.html` con `p/viewer8-template.html` (lo zip contiene la vecchia pagina MindAR).
 5. Commit + push su main. Poi db_merge su `projects/<id>`: `publishedUrl`, `status: "published"`, `publishedAt` (ms).
-6. GitHub Pages tiene in cache ~10 min: per provare subito usare `?v=N` nel link.
+6. Archivio: copia lo zip in `E:\PHOTOSHOP\AR PROJECKT\GITHUB\<NOME>\<NOME>-AR-<id>.zip` (device_request_folder_access + device_commit_files). Lo zip in Download si può cancellare.
+7. GitHub Pages tiene in cache ~10 min: per provare subito usare `?v=N` nel link.
 
 ## Note tecniche viewer8
 - Il motore imposta la misura CSS del canvas = pixel reali (zoom x2): `keepCss()` la riporta ogni frame.
