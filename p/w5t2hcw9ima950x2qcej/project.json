@@ -46,12 +46,13 @@
    "w": 3.31
   },
   {
+   "_a": 5308,
    "anim": {
     "amp": 1,
     "delay": 0,
-    "dur": 1,
+    "dur": 0.5,
     "ease": "back",
-    "enter": "rise",
+    "enter": "fade",
     "loop": "none",
     "speed": 1
    },
@@ -79,15 +80,25 @@
    "type": "image",
    "visible": true,
    "w": 7.914,
-   "_a": 5308,
    "file": "layers/01-rp4hldn2.png"
   },
   {
-   "id": "13hauuy5",
-   "type": "image",
-   "name": "cielo3",
-   "w": 1.979,
+   "_a": 5521,
+   "anim": {
+    "amp": 1,
+    "delay": 0,
+    "dur": 0.5,
+    "ease": "back",
+    "enter": "fade",
+    "loop": "none",
+    "speed": 1
+   },
    "h": 0.931,
+   "id": "13hauuy5",
+   "look": false,
+   "name": "cielo3",
+   "opacity": 1,
+   "parent": "mz3rdm0x",
    "pos": [
     -0.177,
     0.792,
@@ -103,32 +114,32 @@
     3.79,
     3.79
    ],
-   "opacity": 1,
+   "type": "image",
    "visible": true,
-   "look": false,
-   "anim": {
-    "enter": "rise",
-    "dur": 1,
-    "delay": 1.8,
-    "ease": "back",
-    "loop": "none",
-    "speed": 1,
-    "amp": 1
-   },
-   "parent": "mz3rdm0x",
-   "_a": 5521,
+   "w": 1.979,
    "file": "layers/02-13hauuy5.png"
   },
   {
-   "id": "hbjpqr0d",
-   "type": "image",
-   "name": "cielo2",
-   "w": 2.837,
+   "_a": 5087,
+   "anim": {
+    "amp": 1,
+    "delay": 0,
+    "dur": 0.5,
+    "ease": "back",
+    "enter": "fade",
+    "loop": "none",
+    "speed": 1
+   },
    "h": 1.571,
+   "id": "hbjpqr0d",
+   "look": false,
+   "name": "cielo2",
+   "opacity": 1,
+   "parent": "mz3rdm0x",
    "pos": [
     -0.768,
     -3.642,
-    -1.446
+    -1.647
    ],
    "rot": [
     0,
@@ -140,31 +151,68 @@
     3.09,
     3.09
    ],
+   "type": "image",
+   "visible": true,
+   "w": 2.837,
+   "file": "layers/03-hbjpqr0d.png"
+  },
+  {
+   "id": "m9njlcvd",
+   "type": "image",
+   "name": "nuvole 1",
+   "w": 2.766,
+   "h": 1.815,
+   "pos": [
+    -0.024,
+    -2.709,
+    -1.52
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    2.98,
+    2.98,
+    2.98
+   ],
    "opacity": 1,
    "visible": true,
    "look": false,
    "anim": {
-    "enter": "rise",
-    "dur": 1,
-    "delay": 1.65,
+    "enter": "fade",
+    "dur": 0.5,
+    "delay": 0,
     "ease": "back",
     "loop": "none",
     "speed": 1,
     "amp": 1
    },
    "parent": "mz3rdm0x",
-   "_a": 5087,
-   "file": "layers/03-hbjpqr0d.png"
+   "_a": 6619,
+   "file": "layers/04-m9njlcvd.png"
   },
   {
-   "id": "gbqqerzx",
-   "type": "image",
-   "name": "nuvole2",
-   "w": 2.546,
+   "_a": 4368,
+   "anim": {
+    "amp": 1,
+    "delay": 0,
+    "dur": 0.5,
+    "ease": "out",
+    "enter": "fade",
+    "loop": "none",
+    "speed": 1
+   },
    "h": 1.247,
+   "id": "gbqqerzx",
+   "look": false,
+   "name": "nuvole2",
+   "opacity": 1,
+   "parent": "mz3rdm0x",
    "pos": [
-    -0.339,
-    -1.286,
+    -0.561,
+    -1.253,
     -0.846
    ],
    "rot": [
@@ -177,28 +225,28 @@
     2.74,
     2.74
    ],
-   "opacity": 1,
+   "type": "image",
    "visible": true,
-   "look": false,
-   "anim": {
-    "enter": "rise",
-    "dur": 1,
-    "delay": 1.5,
-    "ease": "back",
-    "loop": "none",
-    "speed": 1,
-    "amp": 1
-   },
-   "parent": "mz3rdm0x",
-   "_a": 4368,
-   "file": "layers/04-gbqqerzx.png"
+   "w": 2.546,
+   "file": "layers/05-gbqqerzx.png"
   },
   {
-   "id": "28iemx70",
-   "type": "image",
-   "name": "rocce1",
-   "w": 0.212,
+   "_a": 2920,
+   "anim": {
+    "amp": 1,
+    "delay": 0,
+    "dur": 0.5,
+    "ease": "back",
+    "enter": "fade",
+    "loop": "none",
+    "speed": 1
+   },
    "h": 0.12,
+   "id": "28iemx70",
+   "look": false,
+   "name": "rocce1",
+   "opacity": 1,
+   "parent": "mz3rdm0x",
    "pos": [
     -0.81,
     0.164,
@@ -214,28 +262,28 @@
     2.57,
     2.57
    ],
-   "opacity": 1,
+   "type": "image",
    "visible": true,
-   "look": false,
-   "anim": {
-    "enter": "rise",
-    "dur": 1,
-    "delay": 1.2,
-    "ease": "back",
-    "loop": "none",
-    "speed": 1,
-    "amp": 1
-   },
-   "parent": "mz3rdm0x",
-   "_a": 2920,
-   "file": "layers/05-28iemx70.png"
+   "w": 0.212,
+   "file": "layers/06-28iemx70.png"
   },
   {
-   "id": "xt23u7w4",
-   "type": "image",
-   "name": "rocce2",
-   "w": 1.138,
+   "_a": 2744,
+   "anim": {
+    "amp": 1,
+    "delay": 0,
+    "dur": 0.5,
+    "ease": "back",
+    "enter": "fade",
+    "loop": "none",
+    "speed": 1
+   },
    "h": 0.643,
+   "id": "xt23u7w4",
+   "look": false,
+   "name": "rocce2",
+   "opacity": 1,
+   "parent": "mz3rdm0x",
    "pos": [
     -0.364,
     -0.924,
@@ -251,28 +299,28 @@
     1.87,
     1.87
    ],
-   "opacity": 1,
+   "type": "image",
    "visible": true,
-   "look": false,
-   "anim": {
-    "enter": "rise",
-    "dur": 1,
-    "delay": 1.05,
-    "ease": "back",
-    "loop": "none",
-    "speed": 1,
-    "amp": 1
-   },
-   "parent": "mz3rdm0x",
-   "_a": 2744,
-   "file": "layers/06-xt23u7w4.png"
+   "w": 1.138,
+   "file": "layers/07-xt23u7w4.png"
   },
   {
-   "id": "laqa6zxm",
-   "type": "image",
-   "name": "nuvole3",
-   "w": 2.475,
+   "_a": 3623,
+   "anim": {
+    "amp": 1,
+    "delay": 0,
+    "dur": 0.5,
+    "ease": "back",
+    "enter": "fade",
+    "loop": "none",
+    "speed": 1
+   },
    "h": 1.162,
+   "id": "laqa6zxm",
+   "look": false,
+   "name": "nuvole3",
+   "opacity": 1,
+   "parent": "mz3rdm0x",
    "pos": [
     0.098,
     -3.157,
@@ -288,29 +336,18 @@
     3.09,
     3.09
    ],
-   "opacity": 1,
+   "type": "image",
    "visible": true,
-   "look": false,
-   "anim": {
-    "enter": "rise",
-    "dur": 1,
-    "delay": 1.35,
-    "ease": "back",
-    "loop": "none",
-    "speed": 1,
-    "amp": 1
-   },
-   "parent": "mz3rdm0x",
-   "_a": 3623,
-   "file": "layers/07-laqa6zxm.png"
+   "w": 2.475,
+   "file": "layers/08-laqa6zxm.png"
   },
   {
    "anim": {
     "amp": 1,
-    "delay": 0.3,
-    "dur": 1,
+    "delay": 0,
+    "dur": 0.5,
     "ease": "back",
-    "enter": "rise",
+    "enter": "fade",
     "loop": "none",
     "speed": 1
    },
@@ -337,15 +374,15 @@
    "type": "image",
    "visible": true,
    "w": 3.375,
-   "file": "layers/08-wdpcnz4f.png"
+   "file": "layers/09-wdpcnz4f.png"
   },
   {
    "anim": {
     "amp": 1,
-    "delay": 0.45,
-    "dur": 1,
+    "delay": 0,
+    "dur": 0.5,
     "ease": "back",
-    "enter": "rise",
+    "enter": "fade",
     "loop": "none",
     "speed": 1
    },
@@ -354,6 +391,7 @@
    "look": false,
    "name": "rocce3-min",
    "opacity": 1,
+   "parent": "mz3rdm0x",
    "pos": [
     1.592,
     -0.663,
@@ -372,15 +410,24 @@
    "type": "image",
    "visible": true,
    "w": 3.938,
-   "parent": "mz3rdm0x",
-   "file": "layers/09-skuxuc10.png"
+   "file": "layers/10-skuxuc10.png"
   },
   {
-   "id": "pe5ldq7u",
-   "type": "image",
-   "name": "titolo",
-   "w": 0.987,
+   "_a": 1544,
+   "anim": {
+    "amp": 1,
+    "delay": 0.6,
+    "dur": 1,
+    "ease": "back",
+    "enter": "rise",
+    "loop": "none",
+    "speed": 1
+   },
    "h": 0.791,
+   "id": "pe5ldq7u",
+   "look": false,
+   "name": "titolo",
+   "opacity": 1,
    "pos": [
     0,
     -2.354,
@@ -396,27 +443,27 @@
     2.66,
     2.66
    ],
-   "opacity": 1,
+   "type": "image",
    "visible": true,
-   "look": false,
-   "anim": {
-    "enter": "rise",
-    "dur": 1,
-    "delay": 0.6,
-    "ease": "back",
-    "loop": "none",
-    "speed": 1,
-    "amp": 1
-   },
-   "_a": 1544,
-   "file": "layers/10-pe5ldq7u.png"
+   "w": 0.987,
+   "file": "layers/11-pe5ldq7u.png"
   },
   {
-   "id": "1s00vx05",
-   "type": "image",
-   "name": "uccell",
-   "w": 1.335,
+   "_a": 1872,
+   "anim": {
+    "amp": 1,
+    "delay": 0.75,
+    "dur": 1,
+    "ease": "back",
+    "enter": "rise",
+    "loop": "none",
+    "speed": 1
+   },
    "h": 0.411,
+   "id": "1s00vx05",
+   "look": false,
+   "name": "uccell",
+   "opacity": 1,
    "pos": [
     -0.034,
     -2.254,
@@ -432,27 +479,27 @@
     3.18,
     3.18
    ],
-   "opacity": 1,
+   "type": "image",
    "visible": true,
-   "look": false,
-   "anim": {
-    "enter": "rise",
-    "dur": 1,
-    "delay": 0.75,
-    "ease": "back",
-    "loop": "none",
-    "speed": 1,
-    "amp": 1
-   },
-   "_a": 1872,
-   "file": "layers/11-1s00vx05.png"
+   "w": 1.335,
+   "file": "layers/12-1s00vx05.png"
   },
   {
-   "id": "w1da9nza",
-   "type": "image",
-   "name": "dettagli2",
-   "w": 1.536,
+   "_a": 2353,
+   "anim": {
+    "amp": 1,
+    "delay": 0.9,
+    "dur": 1,
+    "ease": "back",
+    "enter": "rise",
+    "loop": "none",
+    "speed": 1
+   },
    "h": 1.334,
+   "id": "w1da9nza",
+   "look": false,
+   "name": "dettagli2",
+   "opacity": 1,
    "pos": [
     -0.102,
     -0.857,
@@ -468,20 +515,10 @@
     3,
     3
    ],
-   "opacity": 1,
+   "type": "image",
    "visible": true,
-   "look": false,
-   "anim": {
-    "enter": "rise",
-    "dur": 1,
-    "delay": 0.9,
-    "ease": "back",
-    "loop": "none",
-    "speed": 1,
-    "amp": 1
-   },
-   "_a": 2353,
-   "file": "layers/12-w1da9nza.png"
+   "w": 1.536,
+   "file": "layers/13-w1da9nza.png"
   }
  ],
  "audio": null,
