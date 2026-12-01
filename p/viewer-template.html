@@ -43,6 +43,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .b2{padding:13px 22px;border-radius:30px;font-weight:800;background:#fff;color:#000}.b2.s{background:rgba(255,255,255,.15);color:#fff}
 .hide{display:none!important}
 #err{background:#111}
+#hint{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(0,0,0,.5);backdrop-filter:blur(6px);padding:9px 18px;border-radius:24px;font-weight:800;z-index:9;white-space:nowrap;animation:hb 1.8s ease-in-out infinite;pointer-events:none}
+@keyframes hb{50%{transform:translateX(-50%) scale(1.06)}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>// Motore animazioni condiviso (editor + viewer). Nessuna dipendenza esterna.
@@ -119,7 +121,35 @@ const ARANIM = (() => {
     lines.forEach((s, i) => g.fillText(s, tx, pad + lh * (i + .5)));
     return c;
   }
-  return { apply, length, textCanvas, ENTER, LOOP, EASES };
+  // --- animazioni a fotogrammi: fermo, loop, riproduzione in ordine o casuale, stop su un fotogramma
+  const nf = l => (l.frames || l.files || [1]).length;
+  function parseEx(str, n) { const s = new Set(); String(str || '').split(/[,;\s]+/).forEach(p => { const m = p.match(/^(\d+)(?:-(\d+))?$/); if (m) for (let i = +m[1]; i <= +(m[2] || m[1]); i++) if (i >= 1 && i <= n) s.add(i - 1); }); return s; }
+  function seqInit(l) { const n = nf(l); return { mode: l.seqStart === 'still' ? 'still' : 'loop', still: Math.min(n - 1, Math.max(0, (l.seqStill || 1) - 1)), fix: -1 }; }
+  function seqPlay(r, a, l, now) {
+    const n = nf(l), ex = parseEx(a.exclude, n); let pool = [...Array(n).keys()].filter(i => !ex.has(i)); if (!pool.length) pool = [...Array(n).keys()];
+    Object.assign(r, { mode: 'play', order: a.order || 'rand', pool, t0: now, rstep: -1, fix: -1 });
+    if ((a.then || 'stop') === 'stop') {
+      r.stopAt = now + (+a.sec2 || 0) * 1000;
+      if (a.stopOn === 'last') r.fix = pool[pool.length - 1];
+      else if (a.stopOn === 'frame') r.fix = Math.min(n - 1, Math.max(0, (+a.stopFrame || 1) - 1));
+      else { let i; do i = pool[Math.floor(Math.random() * pool.length)]; while (pool.length > 1 && i === r.lastFix); r.fix = r.lastFix = i; }
+    }
+  }
+  function seqIndex(l, r, t, now) {
+    const n = nf(l), fps = l.fps || 12;
+    if (r) {
+      if (r.mode === 'still') return r.still;
+      if (r.fix >= 0 && now >= r.stopAt) return r.fix;
+      if (r.mode === 'play') {
+        const st = Math.floor((now - r.t0) / 1000 * fps);
+        if (r.order !== 'rand') return r.pool[st % r.pool.length];
+        if (st !== r.rstep) { r.rstep = st; let i; do i = r.pool[Math.floor(Math.random() * r.pool.length)]; while (r.pool.length > 1 && i === r.rcur); r.rcur = i; }
+        return r.rcur;
+      }
+    }
+    const f = Math.floor(Math.max(0, t) * fps); return l.seqLoop !== false ? f % n : Math.min(f, n - 1);
+  }
+  return { apply, length, textCanvas, seqInit, seqPlay, seqIndex, ENTER, LOOP, EASES };
 })();
 </script>
 </head>
@@ -133,6 +163,7 @@ const ARANIM = (() => {
   <button id="rec" aria-label="Registra video"><span></span></button>
   <button class="cb" id="sw" aria-label="Ricomincia"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button>
 </div>
+<div id="hint" class="hide"></div>
 <div id="rt" class="hide">● 0:00</div>
 <div class="ov hide" id="res"><div id="rMedia"></div><div class="row"><button class="b2" id="rSave">Salva / Condividi</button><button class="b2 s" id="rClose">Chiudi</button></div></div>
 <div class="ov hide" id="err"><h2>Ops</h2><p id="eTx"></p></div>
@@ -175,21 +206,23 @@ async function startAR() {
   ({ renderer: R, scene, camera } = mt);
   R.outputColorSpace = THREE.SRGBColorSpace;
   const a = mt.addAnchor(0); anchor = a.group;
+  { const occ = new THREE.Mesh(new THREE.PlaneGeometry(1, P.target.h / P.target.w), new THREE.MeshBasicMaterial({ colorWrite: false })); occ.position.z = -.002; occ.renderOrder = -1; anchor.add(occ); } // il poster vero copre ci\u00f2 che sta sotto
   await Promise.all(P.layers.filter(l => l.type === 'text').map(l => document.fonts.load(`700 40px ${l.text.font || 'Fredoka'}`).catch(() => {})));
   const loader = new THREE.TextureLoader();
   await Promise.all(P.layers.map((l, i) => new Promise(ok => {
     const make = tex => {
       tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = R.capabilities.getMaxAnisotropy();
       const g = new THREE.PlaneGeometry(l.w, l.h); g.translate(0, l.h / 2, 0);
-      const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false, alphaTest: .01 });
+      const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: true, alphaTest: .12 });
       const m = new THREE.Mesh(g, mat); m.renderOrder = i + 1; m.visible = l.visible !== false; anchor.add(m); objs.push({ l, m, mat }); ok();
     };
     if (l.type === 'text') { const c = ARANIM.textCanvas(l); l.w = l.text.size * c.width / c.height; l.h = l.text.size; make(new THREE.CanvasTexture(c)); }
+    else if (l.type === 'seq') { const c = document.createElement('canvas'); let n = 0; const imgs = l.files.map(f => { const i = new Image(); i.onload = i.onerror = () => { if (++n === imgs.length) { const ok = imgs.filter(x => x.naturalWidth); c.width = Math.max(2, ...ok.map(x => x.naturalWidth)); c.height = Math.max(2, ...ok.map(x => x.naturalHeight)); const nw = c.width / P.target.w, nh = c.height / P.target.w; l.pos[1] -= (nh - l.h) / 2 * Math.abs(l.scale[1]); l.w = nw; l.h = nh; const tx = new THREE.CanvasTexture(c); tx._seq = { c, g: c.getContext('2d'), imgs, last: -1 }; make(tx); } }; i.src = f; return i; }); }
     else loader.load(l.file, make, undefined, () => ok());
   })));
   objs.sort((x, y) => x.m.renderOrder - y.m.renderOrder);
-  a.onTargetFound = () => { found = true; $('#scan').classList.add('hide'); if (!seen || P.replay !== false) t0 = performance.now(); seen = true; if (audioEl) { if (actx?.state === 'suspended') actx.resume(); if (P.replay !== false) audioEl.currentTime = 0; audioEl.play().catch(() => {}); } };
-  a.onTargetLost = () => { found = false; $('#scan').classList.remove('hide'); if (audioEl && P.replay !== false) audioEl.pause(); };
+  a.onTargetFound = () => { found = true; $('#scan').classList.add('hide'); if (P.hint) { $('#hint').textContent = P.hint; $('#hint').classList.remove('hide'); } if (!seen || P.replay !== false) { t0 = performance.now(); objs.forEach(o => { o.ts = t0; o.shown = !HID.has(o.l.id); o.fix = -1; if (o.l.type === 'seq') Object.assign(o, ARANIM.seqInit(o.l)); }); (P.actions || []).forEach(x => x._f = 0); (P.actions || []).filter(x => x.when === 'start').forEach(run); } seen = true; if (audioEl) { if (actx?.state === 'suspended') actx.resume(); if (P.replay !== false) audioEl.currentTime = 0; audioEl.play().catch(() => {}); } };
+  a.onTargetLost = () => { found = false; $('#scan').classList.remove('hide'); $('#hint').classList.add('hide'); if (audioEl && P.replay !== false) audioEl.pause(); };
   await mt.start();
   $('#load').classList.add('hide'); $('#scan').classList.remove('hide'); $('#ui').classList.remove('hide');
   R.setAnimationLoop(frame);
@@ -197,12 +230,40 @@ async function startAR() {
 
 function frame() {
   const t = t0 == null ? 0 : (performance.now() - t0) / 1000;
-  for (const o of objs) { ARANIM.apply(o.l, o.m, o.mat, t); if (o.l.look) o.m.lookAt(camera.getWorldPosition(new THREE.Vector3())); }
+  const now = performance.now();
+  for (const o of objs) { const lt = t0 == null ? 0 : (now - (o.ts ?? t0)) / 1000; if (o.l.type === 'seq') seq(o.l, o.mat.map, lt, o); ARANIM.apply(o.l, o.m, o.mat, lt); if (HID.has(o.l.id) && !o.shown) o.mat.visible = false; if (o.l.look) o.m.lookAt(camera.getWorldPosition(new THREE.Vector3())); }
+  if (found && t0 != null) { const T = (now - t0) / 1000; for (const x of P.actions || []) if (x.when === 'after' && !x._f && T >= (+x.sec || 0)) { x._f = 1; run(x); } }
   R.render(scene, camera);
   if (recState || snap) composite();
   if (snap) { snap = false; comp.toBlob(b => showRes(b, 'image'), 'image/jpeg', .92); }
 }
 
+function seq(l, tex, t, o) {
+  const S = tex._seq, i = ARANIM.seqIndex(l, o.mode ? o : null, t - (+l.anim?.delay || 0), performance.now()), im = S.imgs[i];
+  if (!im || i === S.last || !im.naturalWidth) return; S.g.clearRect(0, 0, S.c.width, S.c.height); S.g.drawImage(im, (S.c.width - im.naturalWidth) / 2, (S.c.height - im.naturalHeight) / 2); tex.needsUpdate = true; S.last = i;
+}
+/* --- tocchi --- */
+const ray = new THREE.Raycaster();
+const HID = new Set((P.actions || []).filter(a => a.do === 'show' && a.when !== 'start').map(a => a.target).filter(Boolean));
+$('#ar').addEventListener('click', e => {
+  if (!found || !anchor) return;
+  ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1), camera);
+  const A = P.actions || [], hits = ray.intersectObjects(objs.filter(o => o.mat.visible).map(o => o.m), false).sort((a, b) => b.object.renderOrder - a.object.renderOrder);
+  for (const h of hits) { const o = objs.find(x => x.m === h.object), m = A.filter(a => a.when === 'tapLayer' && a.src === o.l.id); if (m.length) return m.forEach(run); }
+  A.filter(a => a.when === 'tapScreen').forEach(run);
+});
+function run(a) {
+  const now = performance.now(), o = objs.find(x => x.l.id === a.target);
+  if (a.do === 'sound') { if (a.sound?.file) new Audio(a.sound.file).play().catch(() => {}); return; }
+  if (a.do === 'link') { if (/^https?:\/\//.test(a.url || '')) window.open(a.url, '_blank'); return; }
+  if (!o) return;
+  if (a.do === 'show') { o.shown = true; o.ts = now; o.fix = -1; }
+  if (a.do === 'hide') o.shown = false;
+  if (a.do === 'toggle') { o.shown = !o.shown; o.ts = now; }
+  if (a.do === 'replay') { o.ts = now; o.shown = true; }
+  if (a.do === 'playSeq' && o.l.type === 'seq') { ARANIM.seqPlay(o, a, o.l, now); o.shown = true; }
+  if (a.do === 'stopSeq' && o.l.type === 'seq') Object.assign(o, ARANIM.seqInit(o.l), { mode: 'still' });
+}
 /* --- cattura: video della camera + scena 3D in un unico canvas --- */
 function composite() {
   const box = $('#ar').getBoundingClientRect(), k = Math.min(2, 1440 / Math.max(box.width, box.height) * (devicePixelRatio > 1 ? 1 : 1)) || 1;

@@ -1,0 +1,288 @@
+{
+ "id": "eoshoy6tq6hq4afeyblz",
+ "name": "TAROCCHI",
+ "desc": "",
+ "replay": true,
+ "target": {
+  "w": 540,
+  "h": 780,
+  "file": "target.png"
+ },
+ "mind": "target.mind",
+ "layers": [
+  {
+   "anim": {
+    "amp": 1,
+    "delay": 0.05,
+    "dur": 0.2,
+    "ease": "smooth",
+    "enter": "fade",
+    "loop": "none",
+    "speed": 1
+   },
+   "fps": 10,
+   "h": 0.926,
+   "id": "cp6r9mu1",
+   "look": false,
+   "name": "Schermo",
+   "opacity": 1,
+   "pos": [
+    0,
+    -0.221,
+    -0.001
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "seqLoop": true,
+   "type": "seq",
+   "visible": true,
+   "w": 0.941,
+   "files": [
+    "layers/00-cp6r9mu1/f000.png",
+    "layers/00-cp6r9mu1/f001.png",
+    "layers/00-cp6r9mu1/f002.png",
+    "layers/00-cp6r9mu1/f003.png",
+    "layers/00-cp6r9mu1/f004.png",
+    "layers/00-cp6r9mu1/f005.png",
+    "layers/00-cp6r9mu1/f006.png",
+    "layers/00-cp6r9mu1/f007.png",
+    "layers/00-cp6r9mu1/f008.png",
+    "layers/00-cp6r9mu1/f009.png",
+    "layers/00-cp6r9mu1/f010.png",
+    "layers/00-cp6r9mu1/f011.png",
+    "layers/00-cp6r9mu1/f012.png",
+    "layers/00-cp6r9mu1/f013.png",
+    "layers/00-cp6r9mu1/f014.png",
+    "layers/00-cp6r9mu1/f015.png",
+    "layers/00-cp6r9mu1/f016.png",
+    "layers/00-cp6r9mu1/f017.png",
+    "layers/00-cp6r9mu1/f018.png",
+    "layers/00-cp6r9mu1/f019.png",
+    "layers/00-cp6r9mu1/f020.png",
+    "layers/00-cp6r9mu1/f021.png",
+    "layers/00-cp6r9mu1/f022.png",
+    "layers/00-cp6r9mu1/f023.png",
+    "layers/00-cp6r9mu1/f024.png",
+    "layers/00-cp6r9mu1/f025.png",
+    "layers/00-cp6r9mu1/f026.png",
+    "layers/00-cp6r9mu1/f027.png",
+    "layers/00-cp6r9mu1/f028.png",
+    "layers/00-cp6r9mu1/f029.png",
+    "layers/00-cp6r9mu1/f030.png",
+    "layers/00-cp6r9mu1/f031.png",
+    "layers/00-cp6r9mu1/f032.png",
+    "layers/00-cp6r9mu1/f033.png",
+    "layers/00-cp6r9mu1/f034.png",
+    "layers/00-cp6r9mu1/f035.png",
+    "layers/00-cp6r9mu1/f036.png",
+    "layers/00-cp6r9mu1/f037.png",
+    "layers/00-cp6r9mu1/f038.png",
+    "layers/00-cp6r9mu1/f039.png"
+   ]
+  },
+  {
+   "anim": {
+    "amp": 1,
+    "delay": 0.15,
+    "dur": 0.5,
+    "ease": "back",
+    "enter": "popup",
+    "loop": "none",
+    "speed": 1
+   },
+   "fps": 12,
+   "h": 0.363,
+   "id": "lnoa007p",
+   "look": false,
+   "name": "stellina1",
+   "opacity": 1,
+   "pos": [
+    -0.582,
+    -0.217,
+    0.042
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "seqLoop": true,
+   "type": "seq",
+   "visible": true,
+   "w": 0.37,
+   "files": [
+    "layers/01-lnoa007p/f000.png",
+    "layers/01-lnoa007p/f001.png",
+    "layers/01-lnoa007p/f002.png",
+    "layers/01-lnoa007p/f003.png",
+    "layers/01-lnoa007p/f004.png",
+    "layers/01-lnoa007p/f005.png",
+    "layers/01-lnoa007p/f006.png",
+    "layers/01-lnoa007p/f007.png",
+    "layers/01-lnoa007p/f008.png",
+    "layers/01-lnoa007p/f009.png",
+    "layers/01-lnoa007p/f010.png"
+   ]
+  },
+  {
+   "anim": {
+    "amp": 1,
+    "delay": 0.3,
+    "dur": 0.4,
+    "ease": "back",
+    "enter": "popup",
+    "loop": "none",
+    "speed": 1
+   },
+   "fps": 12,
+   "h": 0.363,
+   "id": "llpr5azj",
+   "look": false,
+   "name": "stellina2",
+   "opacity": 1,
+   "pos": [
+    0.589,
+    0.319,
+    0.058
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "seqLoop": true,
+   "type": "seq",
+   "visible": true,
+   "w": 0.37,
+   "files": [
+    "layers/01-lnoa007p/f000.png",
+    "layers/01-lnoa007p/f001.png",
+    "layers/01-lnoa007p/f002.png",
+    "layers/01-lnoa007p/f003.png",
+    "layers/01-lnoa007p/f004.png",
+    "layers/01-lnoa007p/f005.png",
+    "layers/01-lnoa007p/f006.png",
+    "layers/01-lnoa007p/f007.png",
+    "layers/01-lnoa007p/f008.png",
+    "layers/01-lnoa007p/f009.png",
+    "layers/01-lnoa007p/f010.png"
+   ]
+  },
+  {
+   "id": "vxdjxzrz",
+   "type": "seq",
+   "name": "Mazzo",
+   "w": 0.613,
+   "h": 1.05,
+   "fps": 12,
+   "seqLoop": true,
+   "pos": [
+    0.019,
+    0.341,
+    0.006
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "opacity": 1,
+   "visible": true,
+   "look": false,
+   "anim": {
+    "enter": "rise",
+    "dur": 1,
+    "delay": 0.45,
+    "ease": "back",
+    "loop": "none",
+    "speed": 1,
+    "amp": 1
+   },
+   "seqStart": "still",
+   "seqStill": 40,
+   "files": [
+    "layers/03-vxdjxzrz/f000.png",
+    "layers/03-vxdjxzrz/f001.png",
+    "layers/03-vxdjxzrz/f002.png",
+    "layers/03-vxdjxzrz/f003.png",
+    "layers/03-vxdjxzrz/f004.png",
+    "layers/03-vxdjxzrz/f005.png",
+    "layers/03-vxdjxzrz/f006.png",
+    "layers/03-vxdjxzrz/f007.png",
+    "layers/03-vxdjxzrz/f008.png",
+    "layers/03-vxdjxzrz/f009.png",
+    "layers/03-vxdjxzrz/f010.png",
+    "layers/03-vxdjxzrz/f011.png",
+    "layers/03-vxdjxzrz/f012.png",
+    "layers/03-vxdjxzrz/f013.png",
+    "layers/03-vxdjxzrz/f014.png",
+    "layers/03-vxdjxzrz/f015.png",
+    "layers/03-vxdjxzrz/f016.png",
+    "layers/03-vxdjxzrz/f017.png",
+    "layers/03-vxdjxzrz/f018.png",
+    "layers/03-vxdjxzrz/f019.png",
+    "layers/03-vxdjxzrz/f020.png",
+    "layers/03-vxdjxzrz/f021.png",
+    "layers/03-vxdjxzrz/f022.png",
+    "layers/03-vxdjxzrz/f023.png",
+    "layers/03-vxdjxzrz/f024.png",
+    "layers/03-vxdjxzrz/f025.png",
+    "layers/03-vxdjxzrz/f026.png",
+    "layers/03-vxdjxzrz/f027.png",
+    "layers/03-vxdjxzrz/f028.png",
+    "layers/03-vxdjxzrz/f029.png",
+    "layers/03-vxdjxzrz/f030.png",
+    "layers/03-vxdjxzrz/f031.png",
+    "layers/03-vxdjxzrz/f032.png",
+    "layers/03-vxdjxzrz/f033.png",
+    "layers/03-vxdjxzrz/f034.png",
+    "layers/03-vxdjxzrz/f035.png",
+    "layers/03-vxdjxzrz/f036.png",
+    "layers/03-vxdjxzrz/f037.png",
+    "layers/03-vxdjxzrz/f038.png",
+    "layers/03-vxdjxzrz/f039.png",
+    "layers/03-vxdjxzrz/f040.png",
+    "layers/03-vxdjxzrz/f041.png",
+    "layers/03-vxdjxzrz/f042.png",
+    "layers/03-vxdjxzrz/f043.png",
+    "layers/03-vxdjxzrz/f044.png"
+   ]
+  }
+ ],
+ "audio": null,
+ "hint": "Tocca per estrarre una carta",
+ "actions": [
+  {
+   "do": "playSeq",
+   "id": "mc6mntwb",
+   "sec2": 2.5,
+   "src": "cp6r9mu1",
+   "target": "vxdjxzrz",
+   "when": "tapLayer",
+   "exclude": "40"
+  }
+ ]
+}
