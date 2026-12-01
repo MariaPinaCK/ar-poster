@@ -4,8 +4,8 @@
  "desc": "",
  "replay": true,
  "target": {
-  "w": 540,
-  "h": 780,
+  "w": 2160,
+  "h": 3120,
   "file": "target.png"
  },
  "mind": "target.mind",
@@ -187,13 +187,21 @@
    ]
   },
   {
-   "id": "vxdjxzrz",
-   "type": "seq",
-   "name": "Mazzo",
-   "w": 0.613,
-   "h": 1.05,
+   "anim": {
+    "amp": 1,
+    "delay": 0.45,
+    "dur": 1,
+    "ease": "back",
+    "enter": "rise",
+    "loop": "none",
+    "speed": 1
+   },
    "fps": 12,
-   "seqLoop": true,
+   "h": 1.05,
+   "id": "vxdjxzrz",
+   "look": false,
+   "name": "Mazzo",
+   "opacity": 1,
    "pos": [
     0.019,
     0.341,
@@ -209,20 +217,12 @@
     1,
     1
    ],
-   "opacity": 1,
-   "visible": true,
-   "look": false,
-   "anim": {
-    "enter": "rise",
-    "dur": 1,
-    "delay": 0.45,
-    "ease": "back",
-    "loop": "none",
-    "speed": 1,
-    "amp": 1
-   },
+   "seqLoop": true,
    "seqStart": "still",
    "seqStill": 40,
+   "type": "seq",
+   "visible": true,
+   "w": 0.613,
    "files": [
     "layers/03-vxdjxzrz/f000.png",
     "layers/03-vxdjxzrz/f001.png",
@@ -277,12 +277,12 @@
  "actions": [
   {
    "do": "playSeq",
+   "exclude": "40",
    "id": "mc6mntwb",
    "sec2": 2.5,
    "src": "cp6r9mu1",
    "target": "vxdjxzrz",
-   "when": "tapLayer",
-   "exclude": "40"
+   "when": "tapLayer"
   }
  ]
 }
