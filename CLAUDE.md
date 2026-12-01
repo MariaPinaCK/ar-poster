@@ -1,0 +1,18 @@
+# AR Poster Studio: hosting delle scene AR
+
+Editor: artefatto Claude "AR Poster Studio" (slug 9d7b06dc-fae5-4013-93fa-5e504e09a5ea). Progetti nel db `projects/<id>`.
+Pagine AR: https://mariapinack.github.io/ar-poster/p/<id>/  (motore 8th Wall Engine binary, MindAR solo come backup).
+
+## Quando l'utente scrive "Pubblica il progetto AR "<nome>""
+1. Chiedi accesso a ~/Downloads (device_request_folder_access), trova `AR-<id>.zip` più recente, device_stage_files.
+2. Estrai in una cartella vuota (controlla che non ci siano percorsi con `..`), copia tutto in `p/<id>/`.
+3. Genera il target 8th Wall: installa una volta `npm pack @8thwall/image-target-cli` + `npm install --omit=dev` in quella cartella, aggiorna i percorsi in `tools/target8.mjs`, poi `node tools/target8.mjs p/<id>`. Elimina `image-targets/target_original.*` e `target_cropped.*`.
+4. Sostituisci `p/<id>/index.html` con `p/viewer8-template.html` (lo zip contiene la vecchia pagina MindAR).
+5. Commit + push su main. Poi db_merge su `projects/<id>`: `publishedUrl`, `status: "published"`, `publishedAt` (ms).
+6. GitHub Pages tiene in cache ~10 min: per provare subito usare `?v=N` nel link.
+
+## Note tecniche viewer8
+- Il motore imposta la misura CSS del canvas = pixel reali (zoom x2): `keepCss()` la riporta ogni frame.
+- Vista fotocamera 3:4 con fasce, crop target 3:4 verticale centrato; compensazione in `inner` (scala originalWidth/crop.height).
+- Attribuzione Niantic Spatial richiesta dalla licenza (riga nella schermata iniziale).
+- Sorgenti: tools/editor.src.html, tools/viewer8.src.html, tools/anim.js (lo /*ANIM*/ va sostituito con anim.js).

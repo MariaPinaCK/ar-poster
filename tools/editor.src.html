@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AR Poster Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Fredoka:wght@500;700&family=Playfair+Display:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: strumento di lavoro chiaro e amichevole, clone dell'editor Kivicube
+   IDEA: un tavolo da lavoro: il poster appoggiato sulla griglia, i livelli che si alzano
+   PICTURE: la viewport 3D con il poster e i livelli è l'immagine principale
+   COLOUR and TYPE: bianco, grigi freddi, verde acqua Kivicube come accento; Manrope
+   LAYOUT: barra icone, pannello risorse, viewport, pannello proprietà */
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#1d2329;--mute:#6b7680;--line:#e3e8ec;--acc:#13c39a;--acc2:#0ea683;--accs:#e3f8f2;--warn:#ff8a3d;--red:#e5484d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Manrope,system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-weight:700;white-space:nowrap}
+.btn:hover{border-color:#c9d2d9}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}.btn.p:hover{background:var(--acc2)}
+.btn.g{background:var(--accs);border-color:transparent;color:var(--acc2)}
+.btn.sm{height:28px;padding:0 10px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hide{display:none!important}
+/* HOME */
+#home{height:100%;overflow:auto}
+.top{display:flex;align-items:center;gap:14px;height:56px;padding:0 20px;background:var(--card);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px}
+.logo b{width:30px;height:30px;border-radius:8px;background:linear-gradient(140deg,#2fe0b4,#0ea683);display:grid;place-items:center;color:#fff}
+.sp{flex:1}
+.hero{padding:34px max(4vw,20px) 10px;display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.hero h1{font-size:30px;line-height:1.1;margin:0 0 6px}
+.hero p{margin:0;color:var(--mute);max-width:560px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px;padding:20px max(4vw,20px) 60px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s;position:relative}
+.pc:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(20,40,60,.08)}
+.pc .cv{aspect-ratio:3/4;background:#e9eef1 center/cover no-repeat;position:relative}
+.pc .st{position:absolute;left:10px;top:10px;font-size:11px;font-weight:800;padding:3px 8px;border-radius:20px;background:#fff;color:var(--mute)}
+.pc .st.on{background:var(--acc);color:#fff}.pc .st.rq{background:#fff2e8;color:#c45a12}
+.pc .meta{padding:10px 12px;display:flex;align-items:center;gap:8px}
+.pc .meta div{flex:1}
+.pc .meta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .meta small{color:var(--mute)}
+.pc .del{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--mute)}
+.pc .del:hover{background:#fdecec;color:var(--red)}
+.new{border:2px dashed #cdd6dc;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:280px;color:var(--acc2);font-weight:800}
+.new:hover{border-color:var(--acc);background:var(--accs)}
+.new span{width:52px;height:52px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:28px}
+.note{margin:0 max(4vw,20px);padding:12px 14px;border-radius:10px;background:#fff7ec;color:#8a4b14;font-size:13px}
+/* EDITOR */
+#ed{height:100%;display:grid;grid-template-rows:52px 1fr}
+#ed .top{height:52px;padding:0 12px;gap:10px}
+.nm{font-weight:800;border:1px solid transparent;border-radius:6px;padding:4px 8px;background:transparent;width:min(300px,30vw)}
+.nm:hover,.nm:focus{border-color:var(--line);background:var(--bg)}
+.sv{font-size:12px;color:var(--mute)}
+.body{display:grid;grid-template-columns:64px 250px minmax(0,1fr) 300px;min-height:0}
+.rail{background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:4px}
+.rail button{width:56px;padding:8px 0 6px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--mute)}
+.rail button.on{background:var(--acc);color:#fff}
+.rail button:not(.on):hover{background:var(--bg);color:var(--ink)}
+.pan{background:var(--card);border-right:1px solid var(--line);overflow:auto;padding:14px}
+.pan h3,.props h3{font-size:13px;margin:0 0 10px;display:flex;align-items:center;gap:6px}
+.pan .hint{font-size:12px;color:var(--mute);margin:8px 0 12px}
+.lib{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.th{position:relative;aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:#fff;background-image:linear-gradient(45deg,#eef1f3 25%,transparent 25%,transparent 75%,#eef1f3 75%),linear-gradient(45deg,#eef1f3 25%,transparent 25%,transparent 75%,#eef1f3 75%);background-size:14px 14px;background-position:0 0,7px 7px;overflow:hidden;cursor:pointer}
+.th img{width:100%;height:100%;object-fit:contain}
+.th:hover{border-color:var(--acc)}
+.th .x{position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.9);display:none;place-items:center;font-size:14px}
+.th:hover .x{display:grid}
+.th .u{position:absolute;left:4px;bottom:4px;font-size:10px;font-weight:800;background:var(--acc);color:#fff;border-radius:4px;padding:0 5px}
+.up{width:100%;justify-content:center}
+.tg{border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.tg img{display:block;width:100%}
+.bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .2s}
+.ok{color:var(--acc2);font-weight:700}.bad{color:var(--red);font-weight:700}
+.vp{position:relative;min-height:0;background:#eef1f4}
+.vp canvas{display:block;width:100%;height:100%}
+.vtool{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:4px;background:var(--card);border-radius:10px;padding:4px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.vtool button{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--mute)}
+.vtool button.on{background:var(--accs);color:var(--acc2)}
+.vplay{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:6px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.vplay .tm{font-variant-numeric:tabular-nums;font-size:12px;color:var(--mute);width:44px;text-align:center}
+.drop{position:absolute;inset:10px;border:3px dashed var(--acc);border-radius:14px;background:rgba(19,195,154,.08);display:grid;place-items:center;font-weight:800;color:var(--acc2);pointer-events:none}
+.toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#1d2329;color:#fff;border-radius:10px;padding:8px 14px;font-size:13px;max-width:80%;text-align:center}
+.props{background:var(--card);border-left:1px solid var(--line);overflow:auto}
+.sec{border-bottom:1px solid var(--line);padding:14px}
+.lay{display:flex;flex-direction:column;gap:2px}
+.li{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:8px;cursor:pointer}
+.li:hover{background:var(--bg)}.li.on{background:var(--accs)}
+.li .tb{width:30px;height:30px;border-radius:6px;background:#eef1f3 center/contain no-repeat;flex:none;display:grid;place-items:center;font-weight:800;font-size:12px;color:var(--mute)}
+.li span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.li button{width:22px;height:24px;border-radius:6px;display:grid;place-items:center;color:var(--mute)}
+.li button:hover{background:#fff;color:var(--ink)}
+.li.off span{opacity:.45}
+.row{display:grid;grid-template-columns:78px repeat(3,minmax(0,1fr));gap:6px;align-items:center;margin-bottom:8px}
+.row label,.fl label{font-size:12px;color:var(--mute)}
+.row .ax{font-size:11px;color:var(--mute);text-align:center}
+input[type=number],input[type=text],select,textarea{width:100%;height:30px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 7px;font-size:13px}
+textarea{height:70px;padding:6px 7px;resize:vertical}
+input[type=color]{width:100%;height:30px;border:1px solid var(--line);border-radius:6px;padding:2px;background:var(--bg)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.fl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
+.sw{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:13px}
+.tgl{appearance:none;width:34px;height:20px;border-radius:20px;background:#cfd8de;position:relative;cursor:pointer;transition:.15s;flex:none}
+.tgl::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.tgl:checked{background:var(--acc)}.tgl:checked::after{left:16px}
+.empty{color:var(--mute);font-size:13px;padding:6px 0}
+.ac{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;display:grid;gap:6px;background:#fbfcfd}
+.ac>label{font-size:11px;font-weight:800;color:var(--mute);text-transform:none;margin-top:2px}
+.ach{display:flex;align-items:center;justify-content:space-between}.ach button{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;color:var(--mute)}.ach button:hover{background:#fdecec;color:var(--red)}
+.inl{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}.inl input{width:64px;flex:none}
+.sum{margin:2px 0 0;font-size:12px;font-weight:700;color:var(--acc2);background:var(--accs);border-radius:8px;padding:6px 8px}
+/* MODALI */
+.mb{position:fixed;inset:0;background:rgba(20,28,36,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.md{background:#fff;border-radius:16px;width:min(560px,100%);max-height:92vh;overflow:auto;padding:24px;position:relative}
+.md.w{width:min(880px,100%)}
+.md h2{margin:0 0 16px;font-size:20px}
+.md .cls{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--mute)}
+.md .cls:hover{background:var(--bg)}
+.fld{margin-bottom:14px}.fld>label{display:block;font-weight:700;margin-bottom:6px}
+.drz{border:2px dashed #cdd6dc;border-radius:12px;padding:18px;text-align:center;color:var(--mute);cursor:pointer;display:block}
+.drz:hover{border-color:var(--acc);background:var(--accs)}
+.drz img{max-height:200px;max-width:100%;border-radius:8px;display:block;margin:0 auto 8px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin:0 0 22px;position:relative}
+.steps::before{content:"";position:absolute;left:16%;right:16%;top:13px;height:1px;background:#999}
+.steps div{position:relative}
+.steps i{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid #333;background:#fff;font-style:normal;font-weight:800;font-size:13px}
+.steps b{display:block;margin-top:8px;font-size:15px}.steps small{color:var(--mute);font-size:12px}
+.pv{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:start}
+.qr{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.qr .box{width:200px;height:200px;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;padding:10px;background:#fff}
+.qr .box img,.qr .box canvas{width:180px!important;height:180px!important}
+.ph{color:var(--mute);font-size:13px;padding:10px}
+.pv .tgimg{width:100%;border-radius:8px;display:block}
+.cmd{display:flex;gap:8px;align-items:center;background:var(--bg);border-radius:10px;padding:10px 12px;margin:10px 0;font-weight:700}
+.cmd span{flex:1}
+.link{word-break:break-all;font-size:12px;color:var(--acc2)}
+@media(max-width:1100px){.body{grid-template-columns:64px 210px minmax(0,1fr) 260px}}
+@media(max-width:800px){.body{grid-template-columns:56px minmax(0,1fr)}.pan,.props{display:none}.body.sp .pan{display:block;position:absolute;left:56px;top:52px;bottom:0;width:250px;z-index:5}.pv{grid-template-columns:1fr}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>/*ANIM*/</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></symbol>
+<symbol id="i-txt" viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></symbol>
+<symbol id="i-aud" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+<symbol id="i-tgt" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><rect x="8" y="8" width="8" height="8" rx="1"/></symbol>
+<symbol id="i-mv" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></symbol>
+<symbol id="i-rt" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></symbol>
+<symbol id="i-sc" viewBox="0 0 24 24"><path d="M4 14v6h6M20 10V4h-6M4 20 20 4"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-eyo" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3 3.7M6.6 6.6C3.9 8.4 2 12 2 12s4 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/></symbol>
+<symbol id="i-del" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+<symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4"/></symbol>
+<symbol id="i-dup" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></symbol>
+ <symbol id="i-act" viewBox="0 0 24 24"><path d="M9 11V5a2 2 0 0 1 4 0v5M13 10V8a2 2 0 0 1 4 0v4M17 11a2 2 0 0 1 4 0v3a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3l-3-5a2 2 0 0 1 3-2l2 2"/></symbol>
+<symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v18M9 7 3 17h6zM15 7l6 10h-6z"/></symbol>
+<symbol id="i-ctr" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
+<symbol id="i-chk" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></symbol>
+</defs></svg>
+
+<!-- HOME -->
+<section id="home">
+  <div class="top"><div class="logo"><b><svg class="i"><use href="#i-tgt"/></svg></b>AR Poster Studio</div><div class="sp"></div><button class="btn p" id="hNew">+ Nuovo progetto</button></div>
+  <div class="hero"><div><h1>I miei poster AR</h1><p>Carica il poster, aggiungi i livelli PNG, animali e fai uscire l'illustrazione dal foglio. Si apre dal telefono con un QR, senza app.</p></div></div>
+  <div id="hNote" class="note hide"></div>
+  <div class="grid" id="hGrid"></div>
+</section>
+
+<!-- EDITOR -->
+<section id="ed" class="hide">
+  <div class="top">
+    <button class="btn sm" id="eBack" title="I miei progetti"><svg class="i"><use href="#i-back"/></svg>Progetti</button>
+    <input class="nm" id="eName" aria-label="Nome progetto">
+    <span class="sv" id="eSave"></span>
+    <div class="sp"></div>
+    <button class="btn" id="ePrev"><svg class="i"><use href="#i-qr"/></svg>Anteprima scena</button>
+    <button class="btn p" id="ePub">Pubblica</button>
+  </div>
+  <div class="body" id="eBody">
+    <nav class="rail" id="eRail">
+      <button data-t="img" class="on"><svg class="i"><use href="#i-img"/></svg>Immagini</button>
+      <button data-t="txt"><svg class="i"><use href="#i-txt"/></svg>Testo</button>
+      <button data-t="aud"><svg class="i"><use href="#i-aud"/></svg>Audio</button>
+      <button data-t="act"><svg class="i"><use href="#i-act"/></svg>Azioni</button>
+      <button data-t="tgt"><svg class="i"><use href="#i-tgt"/></svg>Target</button>
+    </nav>
+    <aside class="pan" id="ePan"></aside>
+    <main class="vp" id="eVp">
+      <div class="vtool" id="eTool">
+        <button data-m="translate" class="on" title="Sposta (W)"><svg class="i"><use href="#i-mv"/></svg></button>
+        <button data-m="rotate" title="Ruota (E)"><svg class="i"><use href="#i-rt"/></svg></button>
+        <button data-m="scale" title="Scala (R)"><svg class="i"><use href="#i-sc"/></svg></button>
+        <button data-v="front" title="Vista telefono (F)"><svg class="i"><use href="#i-cam"/></svg></button>
+      </div>
+      <div class="vplay"><button class="btn sm p" id="ePlay"><svg class="i"><use href="#i-play"/></svg>Riproduci animazioni</button><span class="tm" id="eTm">0.0s</span></div>
+      <div class="drop hide" id="eDrop">Rilascia i PNG per aggiungerli come livelli</div>
+      <div class="toast hide" id="eToast"></div>
+    </main>
+    <aside class="props" id="eProps"></aside>
+  </div>
+</section>
+
+<div id="modal"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { TransformControls } from 'three/addons/controls/TransformControls.js';
+{
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ic = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
+const uid = () => Math.random().toString(36).slice(2, 10);
+const blob = id => '/_blob/' + id;
+const r3 = v => Math.round(v * 1000) / 1000;
+const DEF_ANIM = { enter: 'rise', dur: 1, delay: 0, ease: 'back', loop: 'none', speed: 1, amp: 1 };
+
+let db = null, assets = null, downloads = null, projects = [], cur = null, sel = null, tab = 'img';
+let playing = false, t0 = 0, saving = false, again = false, saveT = 0, hist = [], histT = 0, compiling = null;
+
+/* ---------- capability ---------- */
+const use = n => window.claude?.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
+(async () => {
+  [db, assets, downloads] = await Promise.all([use('db'), use('assets'), use('downloads')]);
+  if (!db) { note('Archivio non disponibile in questa vista: apri l’artefatto su claude.ai da loggata per salvare i progetti.'); renderHome(); return; }
+  const tm = setTimeout(() => note('I progetti non rispondono ancora, controlla la connessione.'), 10000);
+  db.collection('projects').orderBy('updated', 'desc').onSnapshot(s => {
+    if (!s.metadata.fromCache) { clearTimeout(tm); $('#hNote').classList.add('hide'); }
+    projects = s.docs.map(d => ({ id: d.id, ...JSON.parse(JSON.stringify(d.data())) }));
+    if (cur) { const r = projects.find(p => p.id === cur.id); if (r) { cur.status = r.status; cur.publishedUrl = r.publishedUrl; cur.publishedAt = r.publishedAt; } }
+    renderHome();
+  }, e => { clearTimeout(tm); note('Errore archivio: ' + e.code); });
+})();
+function note(t) { const n = $('#hNote'); n.textContent = t; n.classList.remove('hide'); }
+
+/* ---------- HOME ---------- */
+function renderHome() {
+  const st = p => p.status === 'published' ? '<span class="st on">Pubblicato</span>' : p.status === 'requested' ? '<span class="st rq">Da pubblicare</span>' : '<span class="st">Bozza</span>';
+  $('#hGrid').innerHTML = `<button class="pc new" id="hNew2"><span>+</span>Nuovo progetto</button>` + projects.map(p => `
+    <div class="pc" data-id="${esc(p.id)}"><div class="cv" style="background-image:url('${p.target?.assetId ? blob(esc(p.target.assetId)) : ''}')">${st(p)}</div>
+    <div class="meta"><div><b>${esc(p.name)}</b><small>${(p.layers || []).length} livelli · ${new Date(p.updated || 0).toLocaleDateString('it-IT')}</small></div>
+    <button class="del" data-del="${esc(p.id)}" title="Elimina">${ic('del')}</button></div></div>`).join('');
+}
+$('#hGrid').addEventListener('click', e => {
+  const d = e.target.closest('[data-del]');
+  if (d) { e.stopPropagation(); return confirmDel(d.dataset.del); }
+  if (e.target.closest('#hNew2')) return newProject();
+  const c = e.target.closest('.pc[data-id]'); if (c) openProject(c.dataset.id);
+});
+$('#hNew').onclick = () => newProject();
+
+function confirmDel(id) {
+  const p = projects.find(x => x.id === id); if (!p) return;
+  modal(`<h2>Eliminare “${esc(p.name)}”?</h2><p>Il progetto sparisce dall'editor. Se era pubblicato, il QR smetterà di funzionare quando Claude ripulisce l'hosting.</p>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-close>Annulla</button><button class="btn p" style="background:var(--red);border-color:var(--red)" id="mDel">Elimina</button></div>`);
+  $('#mDel').onclick = async () => { closeModal(); try { await db.doc('projects/' + id).delete(); } catch (e) { alert2('Non riesco a eliminare: ' + e.code); } };
+}
+
+/* ---------- MODALE ---------- */
+function modal(html, wide) {
+  $('#modal').innerHTML = `<div class="mb"><div class="md ${wide ? 'w' : ''}"><button class="cls" data-close aria-label="Chiudi">✕</button>${html}</div></div>`;
+}
+function closeModal() { $('#modal').innerHTML = ''; }
+$('#modal').addEventListener('click', e => { if (e.target.matches('.mb') || e.target.closest('[data-close]')) closeModal(); });
+function alert2(t) { modal(`<h2>Attenzione</h2><p>${esc(t)}</p><div style="text-align:right"><button class="btn p" data-close>Ok</button></div>`); }
+
+/* ---------- NUOVO PROGETTO ---------- */
+function newProject() {
+  if (!db || !assets) return alert2('Per creare progetti apri l’artefatto su claude.ai (serve l’archivio).');
+  let file = null;
+  modal(`<h2>Nuova scena AR</h2>
+    <div class="fld"><label for="nNm">Nome della scena</label><input type="text" id="nNm" value="Nuovo poster AR" maxlength="60"></div>
+    <div class="fld"><label>Immagine target (il poster da inquadrare)</label>
+      <label class="drz" id="nDz"><input type="file" id="nF" accept="image/png,image/jpeg,image/webp" hidden><span id="nDzT">Clicca o trascina qui il poster completo (JPG o PNG).<br><small>Consiglio: tanti dettagli e contrasto, niente zone vuote.</small></span></label></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-close>Annulla</button><button class="btn p" id="nGo" disabled>Crea scena</button></div>`);
+  const pick = f => { if (!f || !f.type.startsWith('image/')) return; file = f; $('#nDzT').innerHTML = `<img src="${URL.createObjectURL(f)}" alt="">${esc(f.name)}`; $('#nGo').disabled = false; };
+  $('#nF').onchange = e => pick(e.target.files[0]);
+  const dz = $('#nDz'); dz.ondragover = e => e.preventDefault(); dz.ondrop = e => { e.preventDefault(); pick(e.dataTransfer.files[0]); };
+  $('#nGo').onclick = async () => {
+    $('#nGo').disabled = true; $('#nGo').textContent = 'Carico il poster…';
+    try {
+      const up = await upload(file), dim = await imgSize(up.url);
+      const p = { name: $('#nNm').value.trim() || 'Poster AR', desc: '', created: Date.now(), updated: Date.now(), status: 'draft', publishedUrl: '',
+        target: { assetId: up.id, w: dim.w, h: dim.h, name: file.name }, mindAssetId: '', lib: [], layers: [], audio: null, replay: true };
+      const ref = db.collection('projects').doc(); await ref.set(p);
+      closeModal(); openProject(ref.id, { id: ref.id, ...p }); compileTarget();
+    } catch (e) { alert2('Caricamento non riuscito: ' + (e.message || e.code || e)); }
+  };
+}
+async function upload(f) { if (f.size > 20 * 1024 * 1024) throw new Error(f.name + ' supera 20 MB'); return assets.upload(f); }
+function imgSize(src) { return new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok({ w: i.naturalWidth, h: i.naturalHeight, img: i }); i.onerror = () => ko(new Error('immagine non leggibile')); i.src = src; }); }
+
+/* ---------- COMPILAZIONE TARGET (MindAR) ---------- */
+async function compileTarget() {
+  if (!cur || compiling) return;
+  const pid = cur.id; compiling = { p: 0, err: '' }; renderPan();
+  try {
+    const { Compiler } = await import('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js');
+    const { img } = await imgSize(blob(cur.target.assetId));
+    const c = new Compiler();
+    await c.compileImageTargets([img], p => { compiling.p = p; const b = $('#tgBar'); if (b) b.style.width = p + '%'; });
+    const data = c.exportData(); let bin = '';
+    for (let i = 0; i < data.length; i += 0x8000) bin += String.fromCharCode.apply(null, data.subarray(i, i + 0x8000));
+    const up = await assets.upload(new Blob([JSON.stringify({ mind: btoa(bin) })], { type: 'application/json' }));
+    if (cur && cur.id === pid) { cur.mindAssetId = up.id; dirty(true); }
+    else await db.doc('projects/' + pid).update({ mindAssetId: up.id });
+    compiling = null; toast('Target pronto: il poster è riconoscibile');
+  } catch (e) { compiling = { p: 0, err: e.message || String(e) }; }
+  renderPan();
+}
+
+/* ---------- APRI / SALVA ---------- */
+function openProject(id, data) {
+  const p = data || projects.find(x => x.id === id); if (!p) return;
+  cur = JSON.parse(JSON.stringify(p)); cur.lib ||= []; cur.layers ||= [];
+  sel = null; hist = [JSON.stringify(cur.layers)];
+  $('#home').classList.add('hide'); $('#ed').classList.remove('hide');
+  $('#eName').value = cur.name; setSave('Salvato');
+  initThree(); rebuildAll(); renderPan(); renderProps(); frontView();
+}
+$('#eBack').onclick = async () => { if (saveT) { clearTimeout(saveT); await save(); } stopPlay(); cur = null; $('#ed').classList.add('hide'); $('#home').classList.remove('hide'); renderHome(); };
+$('#eName').oninput = e => { cur.name = e.target.value; dirty(); };
+function setSave(t) { $('#eSave').textContent = t; }
+function dirty(now) {
+  cur.updated = Date.now(); setSave('Modifiche non salvate…');
+  clearTimeout(saveT); saveT = setTimeout(save, now ? 0 : 800);
+  clearTimeout(histT); histT = setTimeout(() => { const s = JSON.stringify(cur.layers); if (s !== hist[hist.length - 1]) { hist.push(s); if (hist.length > 60) hist.shift(); } }, 400);
+}
+async function save() {
+  saveT = 0; if (!cur || !db) return;
+  if (saving) { again = true; return; }
+  saving = true; setSave('Salvataggio…');
+  const body = JSON.parse(JSON.stringify(cur)); delete body.id;
+  try { await db.doc('projects/' + cur.id).set(body); setSave('Salvato'); }
+  catch (e) { setSave(e.code === 'quota_exceeded' ? 'Archivio pieno' : 'Errore di salvataggio'); }
+  saving = false; if (again) { again = false; save(); }
+}
+function undo() {
+  if (hist.length < 2) return toast('Niente da annullare');
+  hist.pop(); cur.layers = JSON.parse(hist[hist.length - 1]); if (sel && !cur.layers.find(l => l.id === sel)) sel = null;
+  rebuildAll(); renderProps(); cur.updated = Date.now(); clearTimeout(saveT); saveT = setTimeout(save, 800); setSave('Modifiche non salvate…');
+}
+
+/* ---------- THREE ---------- */
+let R, scene, cam, orbit, tc, anchor, poster, objs = {}, ray = new THREE.Raycaster(), loader = new THREE.TextureLoader(), clock = 0;
+function initThree() {
+  if (R) { setPoster(); return; }
+  const vp = $('#eVp');
+  R = new THREE.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.outputColorSpace = THREE.SRGBColorSpace;
+  vp.prepend(R.domElement);
+  scene = new THREE.Scene(); scene.background = new THREE.Color('#eef1f4');
+  cam = new THREE.PerspectiveCamera(45, 1, .01, 100);
+  const grid = new THREE.GridHelper(6, 60, 0xc5ced6, 0xdde3e8); scene.add(grid);
+  anchor = new THREE.Group(); anchor.rotation.x = -Math.PI / 2; scene.add(anchor);
+  orbit = new OrbitControls(cam, R.domElement); orbit.enableDamping = true; orbit.target.set(0, 0, 0);
+  tc = new TransformControls(cam, R.domElement); tc.setSize(.8);
+  tc.addEventListener('dragging-changed', e => { orbit.enabled = !e.value; if (!e.value) dirty(); });
+  tc.addEventListener('objectChange', readBack);
+  scene.add(tc);
+  setPoster();
+  new ResizeObserver(fit).observe(vp); fit();
+  let down = null;
+  R.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+  R.domElement.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 4 && !tc.dragging) pick(e); down = null; });
+  R.setAnimationLoop(loop);
+}
+function fit() { const vp = $('#eVp'), w = vp.clientWidth, h = vp.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+function setPoster() {
+  if (poster) { anchor.remove(poster); poster.geometry.dispose(); poster.material.map?.dispose(); poster.material.dispose(); }
+  const t = cur.target, h = t.h / t.w, tex = loader.load(blob(t.assetId)); tex.colorSpace = THREE.SRGBColorSpace;
+  poster = new THREE.Mesh(new THREE.PlaneGeometry(1, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: cur.posterOpacity ?? 1, depthWrite: true }));
+  poster.position.z = -.002; poster.renderOrder = 0; anchor.add(poster);
+}
+function frontView() { const h = cur.target.h / cur.target.w; cam.position.set(0, Math.max(1, h) * 1.15, Math.max(1, h) * .95); orbit.target.set(0, 0, 0); orbit.update(); }
+function topView() { const h = cur.target.h / cur.target.w; cam.position.set(0, Math.max(1, h) * 1.9, .001); orbit.target.set(0, 0, 0); orbit.update(); }
+
+function buildLayer(l, i) {
+  let tex;
+  if (l.type === 'text') {
+    const c = ARANIM.textCanvas(l), h = l.text.size || .12; l.h = h; l.w = r3(h * c.width / c.height);
+    tex = new THREE.CanvasTexture(c);
+  } else if (l.type === 'seq') {
+    const c = document.createElement('canvas'), imgs = l.frames.map(id => { const i = new Image(); i.src = blob(id); return i; });
+    tex = new THREE.CanvasTexture(c); tex._seq = { c, g: c.getContext('2d'), imgs, last: -1 };
+  } else tex = loader.load(blob(l.type === 'deck' ? l.cards[0] : l.assetId));
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const g = new THREE.PlaneGeometry(l.w, l.h); g.translate(0, l.h / 2, 0);
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: true, alphaTest: .12 });
+  const mesh = new THREE.Mesh(g, mat); mesh.userData.id = l.id; mesh.renderOrder = i + 1; mesh.visible = l.visible !== false;
+  anchor.add(mesh); objs[l.id] = { mesh, mat };
+  ARANIM.apply(l, mesh, mat, null);
+}
+function dropLayer(id) { const o = objs[id]; if (!o) return; if (tc.object === o.mesh) tc.detach(); anchor.remove(o.mesh); o.mesh.geometry.dispose(); o.mat.map?.dispose(); o.mat.dispose(); delete objs[id]; }
+function rebuildAll() { Object.keys(objs).forEach(dropLayer); cur.layers.forEach(buildLayer); attach(); }
+async function rebuildText(l) { await document.fonts.load(`700 40px ${l.text.font || 'Fredoka'}`).catch(() => {}); const i = cur.layers.indexOf(l); dropLayer(l.id); buildLayer(l, i); attach(); }
+function reorder() { cur.layers.forEach((l, i) => { if (objs[l.id]) objs[l.id].mesh.renderOrder = i + 1; }); }
+function attach() { const o = sel && objs[sel]; if (o && !playing && cur.layers.find(l => l.id === sel)?.visible !== false) tc.attach(o.mesh); else tc.detach(); }
+function readBack() {
+  const l = cur.layers.find(x => x.id === sel), o = objs[sel]; if (!l || !o) return;
+  const m = o.mesh, D = 180 / Math.PI;
+  l.pos = [r3(m.position.x), r3(m.position.y), r3(m.position.z)];
+  l.rot = [m.rotation.x * D, m.rotation.y * D, m.rotation.z * D].map(v => Math.round(v * 10) / 10);
+  l.scale = [r3(m.scale.x), r3(m.scale.y), r3(m.scale.z)];
+  syncInputs(); cur.updated = Date.now();
+}
+function pick(e) {
+  const b = R.domElement.getBoundingClientRect(), v = new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1);
+  ray.setFromCamera(v, cam);
+  const hits = ray.intersectObjects(Object.values(objs).map(o => o.mesh).filter(m => m.visible), false);
+  let id = null;
+  for (const h of hits) { // ignora i pixel trasparenti quando possibile
+    const img = h.object.material.map?.image, uv = h.uv;
+    if (img && uv && img.width) { if (alphaAt(img, uv) > 20) { id = h.object.userData.id; break; } } else { id = h.object.userData.id; break; }
+  }
+  if (!id && hits[0]) id = hits.sort((a, b) => b.object.renderOrder - a.object.renderOrder)[0].object.userData.id;
+  if (playing) { tapAt(hits.map(h => h.object.userData.id)); return; }
+  select(id);
+}
+/* --- AZIONI: regole \u201cquando \u2192 allora\u201d, separate da comparsa e loop --- */
+const WHEN = { tapScreen: 'Tocco ovunque sullo schermo', tapLayer: 'Tocco su un livello', after: 'Dopo un certo tempo', start: 'Appena si inquadra il poster' };
+const DO = { show: 'Fai apparire un livello', hide: 'Nascondi un livello', toggle: 'Mostra / nascondi un livello', replay: 'Fai ripartire l\u2019animazione di un livello', playSeq: 'Fai partire un\u2019animazione a fotogrammi', stopSeq: 'Ferma un\u2019animazione a fotogrammi', sound: 'Suona un audio', link: 'Apri un link' };
+let HID = new Set();
+function calcHidden() { HID = new Set((cur.actions || []).filter(a => a.do === 'show' && a.when !== 'start').map(a => a.target).filter(Boolean)); }
+function tapAt(ids) {
+  const acts = cur.actions || [];
+  for (const id of ids) { if (RT[id]?.shown === false) continue; const m = acts.filter(a => a.when === 'tapLayer' && a.src === id); if (m.length) return m.forEach(run); }
+  acts.filter(a => a.when === 'tapScreen').forEach(run);
+}
+function run(a) {
+  const now = performance.now(), l = cur.layers.find(x => x.id === a.target), r = l && RT[l.id];
+  if (a.do === 'sound') { if (a.sound?.assetId) new Audio(blob(a.sound.assetId)).play().catch(() => {}); return; }
+  if (a.do === 'link') return toast('Sul telefono si aprir\u00e0: ' + (a.url || '(link mancante)'));
+  if (!r) return;
+  if (a.do === 'show') { r.shown = true; r.ts = now; r.fix = -1; }
+  if (a.do === 'hide') r.shown = false;
+  if (a.do === 'toggle') { r.shown = !r.shown; r.ts = now; }
+  if (a.do === 'replay') { r.ts = now; r.shown = true; }
+  if (a.do === 'playSeq' && l.type === 'seq') { ARANIM.seqPlay(r, a, l, now); r.shown = true; }
+  if (a.do === 'stopSeq' && l.type === 'seq') Object.assign(r, ARANIM.seqInit(l), { mode: 'still' });
+}
+function renderActs(P) {
+  const A = cur.actions ||= [], L = cur.layers, lo = (v, f = () => true) => `<option value="">\u2014 scegli livello \u2014</option>` + L.filter(f).map(x => `<option value="${esc(x.id)}" ${x.id === v ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
+  P.innerHTML = `<h3>${ic('act')}Azioni</h3>
+    <p class="hint">Facoltative. Prima sistemi comparse e loop dei livelli, poi qui decidi cosa succede con i tocchi o col tempo. I livelli che un'azione \u201cfa apparire\u201d restano nascosti finch\u00e9 l'azione non scatta.</p>
+    ${A.map((a, n) => `<div class="ac" data-i="${n}"><div class="ach"><b>Azione ${n + 1}</b><button data-adel="${n}" title="Elimina azione">${ic('del')}</button></div>
+      <label>Quando</label><select data-ak="when">${opt(WHEN, a.when)}</select>
+      ${a.when === 'tapLayer' ? `<select data-ak="src">${lo(a.src)}</select>` : ''}
+      ${a.when === 'after' ? `<div class="inl"><input type="number" min="0" step=".5" data-ak="sec" value="${+a.sec || 0}"><span>secondi dall'inquadratura</span></div>` : ''}
+      <label>Allora</label><select data-ak="do">${opt(DO, a.do)}</select>
+      ${['sound', 'link'].includes(a.do) ? '' : `<select data-ak="target">${lo(a.target, a.do === 'playSeq' || a.do === 'stopSeq' ? x => x.type === 'seq' : undefined)}</select>`}
+      ${a.do === 'playSeq' ? `${L.some(x => x.type === 'seq') ? '' : '<p class="hint">Serve un livello animazione (GIF, WebM o sequenza PNG) in scena.</p>'}
+        <label>Ordine dei fotogrammi</label><select data-ak="order">${opt({ rand: 'Casuale (mescola)', seq: 'In ordine' }, a.order || 'rand')}</select>
+        <label>Poi</label><select data-ak="then">${opt({ stop: 'Si ferma dopo un po\u2019', loop: 'Continua all\u2019infinito' }, a.then || 'stop')}</select>
+        ${(a.then || 'stop') === 'stop' ? `<div class="inl"><span>dopo</span><input type="number" min="0" step=".5" data-ak="sec2" value="${a.sec2 ?? 2}"><span>secondi si ferma su</span></div>
+          <select data-ak="stopOn">${opt({ rand: 'Un fotogramma a caso', last: 'L\u2019ultimo fotogramma', frame: 'Un fotogramma preciso' }, a.stopOn || 'rand')}</select>
+          ${a.stopOn === 'frame' ? `<div class="inl"><span>fotogramma n\u00b0</span><input type="number" min="1" step="1" data-ak="stopFrame" value="${a.stopFrame || 1}"></div>` : ''}` : ''}
+        <label>Escludi fotogrammi</label><input type="text" data-ak="exclude" placeholder="es. 1   oppure   1, 5-7" value="${esc(a.exclude ?? '')}">
+        <p class="hint" style="margin:0">Non usciranno mai, n\u00e9 durante il mescolamento n\u00e9 come risultato (es. la carta \u201ctocca per estrarre\u201d).</p>` : ''}
+      ${a.do === 'link' ? `<input type="text" placeholder="https://\u2026" data-ak="url" value="${esc(a.url || '')}">` : ''}
+      ${a.do === 'sound' ? `<label class="btn sm">${ic('up')}${a.sound ? esc(a.sound.name).slice(0, 22) : 'Carica audio'}<input type="file" accept="audio/*" data-asnd="${n}" hidden></label>` : ''}
+      <p class="sum">${esc(sum(a))}</p></div>`).join('')}
+    <button class="btn p up" id="aAdd">+ Nuova azione</button>
+    <button class="btn sm up" id="aCard" style="margin-top:8px">Esempio: estrazione carta (tipo ARCKADE)</button>
+    <div class="fl" style="margin-top:16px;grid-template-columns:1fr"><label>Scritta a schermo sul telefono</label><input type="text" id="aHint" placeholder="es. Tocca per estrarre una carta" value="${esc(cur.hint || '')}"></div>
+    <p class="hint">Prova con \u201cRiproduci animazioni\u201d: durante l'anteprima clicca sulla scena come se toccassi il telefono.</p>`;
+}
+function sum(a) {
+  const nm = id => cur.layers.find(x => x.id === id)?.name || '?';
+  const w = { tapScreen: 'Tocchi lo schermo', tapLayer: `Tocchi \u201c${nm(a.src)}\u201d`, after: `Passano ${+a.sec || 0}s`, start: 'Inquadri il poster' }[a.when];
+  const d = { show: `appare \u201c${nm(a.target)}\u201d`, hide: `sparisce \u201c${nm(a.target)}\u201d`, toggle: `appare/sparisce \u201c${nm(a.target)}\u201d`, replay: `riparte \u201c${nm(a.target)}\u201d`, playSeq: `\u201c${nm(a.target)}\u201d parte ${(a.order || 'rand') === 'rand' ? 'in ordine casuale' : 'in ordine'}${(a.then || 'stop') === 'stop' ? ` e dopo ${a.sec2 ?? 2}s si ferma su ${{ rand: 'un fotogramma a caso', last: 'l\u2019ultimo', frame: 'il n\u00b0 ' + (a.stopFrame || 1) }[a.stopOn || 'rand']}` : ' in loop'}${a.exclude ? ` (escluso: ${a.exclude})` : ''}`, stopSeq: `\u201c${nm(a.target)}\u201d si ferma`, sound: 'parte un suono', link: 'si apre il link' }[a.do];
+  return `${w} \u2192 ${d}`;
+}
+const actx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+function alphaAt(img, uv) { try { actx.canvas.width = 1; actx.canvas.height = 1; actx.clearRect(0, 0, 1, 1); actx.drawImage(img, uv.x * img.width, (1 - uv.y) * img.height, 1, 1, 0, 0, 1, 1); return actx.getImageData(0, 0, 1, 1).data[3]; } catch { return 255; } }
+
+let RT = {};
+function loop() {
+  orbit.update();
+  const now = performance.now(), t = playing ? (now - t0) / 1000 : null;
+  if (playing) $('#eTm').textContent = t.toFixed(1) + 's';
+  if (cur) for (const l of cur.layers) {
+    const o = objs[l.id]; if (!o) continue;
+    const r = RT[l.id], lt = playing ? (now - (r?.ts ?? t0)) / 1000 : null;
+    if (l.type === 'seq') seqFrame(l, o.mat.map, playing ? lt - (+l.anim?.delay || 0) : now / 1000, playing ? r : (l.seqStart === 'still' ? ARANIM.seqInit(l) : null));
+    o.mesh.visible = l.visible !== false;
+    if (playing || !tc.dragging || tc.object !== o.mesh) ARANIM.apply(l, o.mesh, o.mat, lt);
+    if (HID.has(l.id)) { if (playing && !r?.shown) o.mat.visible = false; if (!playing) o.mat.opacity *= .35; }
+    if (l.look) { o.mesh.lookAt(cam.position); }
+  }
+  if (playing) for (const a of cur.actions || []) if (a.when === 'after' && !a._f && t >= (+a.sec || 0)) { a._f = 1; run(a); }
+  R.render(scene, cam);
+}
+function seqFrame(l, tex, t, r) {
+  const S = tex._seq;
+  if (!S.mw) { // aspetta tutti i fotogrammi: la tela prende la misura massima, ogni frame resta alla sua dimensione reale
+    if (!S.imgs.every(i => i.complete)) return;
+    const ok = S.imgs.filter(i => i.naturalWidth); if (!ok.length) return;
+    S.mw = Math.max(...ok.map(i => i.naturalWidth)); S.mh = Math.max(...ok.map(i => i.naturalHeight));
+    S.c.width = S.mw; S.c.height = S.mh;
+    const o = objs[l.id], nt = new THREE.CanvasTexture(S.c); nt._seq = S; nt.colorSpace = THREE.SRGBColorSpace; nt.anisotropy = 4;
+    const f0 = S.imgs[0].naturalWidth || S.mw, px = l.px || (Math.abs(l.h / l.w - S.mh / S.mw) < .01 ? S.mw : f0);
+    const w = r3(l.w * S.mw / px), h = r3(w * S.mh / S.mw); if (l.px !== S.mw) { l.px = S.mw; if (cur.layers.includes(l)) dirty(); }
+    if (o) {
+      if (w !== l.w || h !== l.h) { const dy = (h - l.h) / 2 * Math.abs(l.scale[1]); l.w = w; l.h = h; l.pos[1] = r3(l.pos[1] - dy); const g = new THREE.PlaneGeometry(w, h); g.translate(0, h / 2, 0); o.mesh.geometry.dispose(); o.mesh.geometry = g; if (cur.layers.includes(l)) dirty(); }
+      o.mat.map = nt; o.mat.needsUpdate = true;
+    }
+    tex.dispose(); tex = nt; S.last = -1;
+  }
+  const i = ARANIM.seqIndex(playing ? l : { ...l, seqLoop: true }, r, t, performance.now()), im = S.imgs[i];
+  if (!im || i === S.last || !im.naturalWidth) return;
+  S.g.clearRect(0, 0, S.mw, S.mh); S.g.drawImage(im, (S.mw - im.naturalWidth) / 2, (S.mh - im.naturalHeight) / 2);
+  (objs[l.id]?.mat.map || tex).needsUpdate = true; S.last = i;
+}
+function play() { playing = true; t0 = performance.now(); RT = {}; calcHidden(); (cur.actions || []).forEach(a => delete a._f); cur.layers.forEach(l => RT[l.id] = { ts: t0, shown: !HID.has(l.id), stopAt: 0, ...(l.type === 'seq' ? ARANIM.seqInit(l) : { fix: -1 }) }); (cur.actions || []).filter(a => a.when === 'start').forEach(run); tc.detach(); $('#ePlay').innerHTML = ic('stop') + 'Ferma'; playAudio(true); }
+function stopPlay() { if (!playing) return; playing = false; $('#ePlay').innerHTML = ic('play') + 'Riproduci animazioni'; $('#eTm').textContent = '0.0s'; playAudio(false); attach(); }
+$('#ePlay').onclick = () => playing ? stopPlay() : play();
+let aud = null;
+function playAudio(on) {
+  if (aud) { aud.pause(); aud = null; }
+  if (on && cur.audio?.assetId) { aud = new Audio(blob(cur.audio.assetId)); aud.loop = !!cur.audio.loop; aud.volume = cur.audio.vol ?? .8; aud.play().catch(() => {}); }
+}
+$('#eTool').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.v) { const t = cam.position.y > 1.6 * Math.max(1, cur.target.h / cur.target.w) && Math.abs(cam.position.z) < .05; t ? frontView() : topView(); return; }
+  tc.setMode(b.dataset.m); document.querySelectorAll('#eTool [data-m]').forEach(x => x.classList.toggle('on', x === b));
+};
+
+/* ---------- LIVELLI ---------- */
+function addImage(item, opts = {}) {
+  const w = r3(item.w / cur.target.w), h = r3(item.h / cur.target.w);
+  const n = cur.layers.length;
+  const l = { id: uid(), type: item.kind === 'seq' ? 'seq' : 'image', name: item.name.replace(/\.[^.]+$/, ''), w, h,
+    ...(item.kind === 'seq' ? { frames: item.frames, fps: item.fps, seqLoop: true, px: item.w } : { assetId: item.id }),
+    pos: [0, r3(-h / 2), opts.z ?? r3(.03 + n * .03)], rot: [0, 0, 0], scale: [1, 1, 1], opacity: 1, visible: true, look: false,
+    anim: { ...DEF_ANIM, delay: opts.delay ?? r3(n * .15) } };
+  cur.layers.push(l); buildLayer(l, cur.layers.length - 1); if (!opts.quiet) select(l.id); dirty(); return l;
+}
+function addText(kind) {
+  const ttl = kind === 'title';
+  const l = { id: uid(), type: 'text', name: ttl ? 'Titolo' : 'Didascalia', pos: [0, ttl ? .55 : -.5, .08], rot: [0, 0, 0], scale: [1, 1, 1], opacity: 1, visible: true, look: false,
+    anim: { ...DEF_ANIM, enter: ttl ? 'drop' : 'fade', ease: ttl ? 'bounce' : 'out', delay: r3(cur.layers.length * .15) },
+    text: ttl ? { value: 'Il mio poster', font: 'Fredoka', weight: 700, color: '#ffffff', bg: '#13c39a', bgAlpha: 1, size: .12, pad: .5, align: 'center' }
+      : { value: 'Scrivi qui la descrizione:\nanche su più righe.', font: 'Manrope', weight: 600, color: '#ffffff', bg: '#0b1420', bgAlpha: .72, size: .16, pad: .6, align: 'left' } };
+  cur.layers.push(l); rebuildText(l).then(() => select(l.id)); dirty();
+}
+function select(id) { sel = id; attach(); renderProps(); }
+function delLayer(id) { dropLayer(id); cur.layers = cur.layers.filter(l => l.id !== id); (cur.actions || []).forEach(a => { if (a.target === id) a.target = ''; if (a.src === id) a.src = ''; }); if (tab === 'act') renderPan(); if (sel === id) sel = null; reorder(); renderProps(); dirty(); }
+function dupLayer(id) {
+  const s = cur.layers.find(l => l.id === id); if (!s) return;
+  const l = JSON.parse(JSON.stringify(s)); l.id = uid(); l.name += ' copia'; l.pos[0] = r3(l.pos[0] + .05); l.pos[2] = r3(l.pos[2] + .02);
+  const i = cur.layers.indexOf(s) + 1; cur.layers.splice(i, 0, l);
+  (l.type === 'text' ? rebuildText(l) : Promise.resolve(buildLayer(l, i))).then(() => { reorder(); select(l.id); }); dirty();
+}
+function flipLayer(id) { const l = cur.layers.find(x => x.id === id); if (!l) return; l.scale[0] = -l.scale[0]; syncInputs(); dirty(); }
+function move(id, d) { const i = cur.layers.findIndex(l => l.id === id), j = i + d; if (j < 0 || j >= cur.layers.length) return; [cur.layers[i], cur.layers[j]] = [cur.layers[j], cur.layers[i]]; reorder(); renderProps(); dirty(); }
+
+/* ---------- PANNELLO SINISTRO ---------- */
+$('#eRail').onclick = e => { const b = e.target.closest('button'); if (!b) return; const same = tab === b.dataset.t; tab = b.dataset.t; document.querySelectorAll('#eRail button').forEach(x => x.classList.toggle('on', x === b)); $('#eBody').classList.toggle('sp', !same || !$('#eBody').classList.contains('sp')); renderPan(); };
+function renderPan() {
+  if (!cur) return;
+  const P = $('#ePan'), used = new Set(cur.layers.flatMap(l => l.cards || [l.assetId || l.frames?.[0]]));
+  if (tab === 'img') P.innerHTML = `<h3>${ic('img')}Le mie immagini</h3>
+    <label class="btn p up">${ic('up')}Carica PNG<input type="file" id="pF" accept="image/png,image/webp,image/gif,image/jpeg,video/webm" multiple hidden></label>
+    <label class="btn up" style="margin-top:8px">${ic('play')}Carica animazione<input type="file" id="pS" accept="image/png,image/webp,image/gif,video/webm,video/*" multiple hidden></label>
+    <p class="hint" style="margin-top:6px">Animazione: una GIF, un WebM con trasparenza, oppure seleziona insieme tutti i PNG della sequenza (in ordine di nome).</p>
+    <p class="hint">Esporta i livelli da Photoshop/Procreate a tela intera, sfondo trasparente: si allineano da soli al poster. <b>Trascina</b> un'immagine sulla scena per aggiungerla; cliccala per selezionare il livello gi\u00e0 in scena.</p>
+    ${cur.lib.length ? `<button class="btn sm g up" id="pAll">Aggiungi tutte come livelli</button>` : ''}
+    <div class="lib">${cur.lib.map(a => `<div class="th" draggable="true" data-a="${esc(a.id)}" title="${esc(a.name)}"><img src="${blob(esc(a.id))}" alt="${esc(a.name)}" loading="lazy">${a.kind === 'seq' ? `<span class="u" style="left:auto;right:4px;bottom:4px;background:#1d2329">\u25b6 ${a.frames.length}</span>` : ''}${used.has(a.id) ? '<span class="u">in scena</span>' : ''}<button class="x" data-rm="${esc(a.id)}" title="Rimuovi dalla libreria">✕</button></div>`).join('') || '<div class="empty">Nessuna immagine ancora.</div>'}</div>`;
+  if (tab === 'act') renderActs(P);
+  if (tab === 'txt') P.innerHTML = `<h3>${ic('txt')}Testo</h3><p class="hint">Titoli e riquadri descrittivi, come le schede delle creature marine.</p>
+    <button class="btn up" data-tx="title" style="margin-bottom:8px">+ Titolo</button><button class="btn up" data-tx="cap">+ Riquadro descrizione</button>`;
+  if (tab === 'aud') { const a = cur.audio; P.innerHTML = `<h3>${ic('aud')}Audio di sottofondo</h3><p class="hint">Parte quando il poster viene inquadrato (dopo il tocco iniziale sul telefono).</p>
+    <label class="btn p up">${ic('up')}${a ? 'Sostituisci audio' : 'Carica audio'}<input type="file" id="pA" accept="audio/*" hidden></label>
+    ${a ? `<div style="margin-top:14px"><div class="fl"><label>File</label><b style="font-size:12px;word-break:break-all">${esc(a.name)}</b></div>
+    <div class="sw">In loop<input type="checkbox" class="tgl" id="aL" ${a.loop ? 'checked' : ''}></div>
+    <div class="fl"><label>Volume</label><input type="range" id="aV" min="0" max="1" step=".05" value="${a.vol ?? .8}"></div>
+    <button class="btn sm" id="aX">${ic('del')}Rimuovi</button></div>` : ''}`; }
+  if (tab === 'tgt') { const t = cur.target; P.innerHTML = `<h3>${ic('tgt')}Immagine target</h3><div class="tg"><img src="${blob(esc(t.assetId))}" alt="Poster"></div>
+    <p class="hint">${t.w}×${t.h}px · ${esc(t.name || '')}</p>
+    <div>${compiling ? (compiling.err ? `<span class="bad">Generazione non riuscita</span><p class="hint">${esc(compiling.err)}</p><button class="btn sm" id="tRe">Riprova</button>` : `<b>Analizzo il poster per il riconoscimento…</b><div class="bar"><i id="tgBar" style="width:${compiling.p}%"></i></div>`)
+      : cur.mindAssetId ? `<span class="ok">${ic('chk')} Pronto per il riconoscimento</span>` : `<span class="bad">Da generare</span><br><button class="btn sm" id="tRe" style="margin-top:8px">Genera ora</button>`}</div>
+    <label class="btn up" style="margin-top:14px">${ic('up')}Sostituisci poster<input type="file" id="tF" accept="image/png,image/jpeg,image/webp" hidden></label>
+    <div class="fl" style="margin-top:14px"><label>Poster nell'editor</label><input type="range" id="tO" min="0" max="1" step=".05" value="${cur.posterOpacity ?? 1}"></div>`; }
+}
+$('#ePan').addEventListener('click', e => {
+  const rm = e.target.closest('[data-rm]');
+  if (rm) { e.stopPropagation(); cur.lib = cur.lib.filter(a => a.id !== rm.dataset.rm); dirty(); return renderPan(); }
+  const a = e.target.closest('[data-a]'); if (a) { const l = cur.layers.find(x => (x.assetId || x.frames?.[0]) === a.dataset.a); if (l) select(l.id); else toast('Trascinala sulla scena per aggiungerla'); return; }
+  if (e.target.closest('#pAll')) { const used = new Set(cur.layers.map(l => l.assetId || l.frames?.[0])); cur.lib.filter(x => !used.has(x.id)).forEach(x => addImage(x, { quiet: true })); renderPan(); renderProps(); return; }
+  const tx = e.target.closest('[data-tx]'); if (tx) return addText(tx.dataset.tx);
+
+  if (e.target.closest('#tRe')) { compiling = null; compileTarget(); }
+  if (e.target.closest('#aX')) { cur.audio = null; dirty(); renderPan(); }
+  if (e.target.closest('#aAdd')) { (cur.actions ||= []).push({ id: uid(), when: 'tapScreen', do: 'show', target: '', sec: 2, sec2: 2, order: 'rand', then: 'stop', stopOn: 'rand', exclude: '' }); dirty(); renderPan(); }
+  const ad = e.target.closest('[data-adel]'); if (ad) { cur.actions.splice(+ad.dataset.adel, 1); dirty(); renderPan(); }
+  if (e.target.closest('#aCard')) {
+    const sq = cur.layers.find(x => x.type === 'seq'); if (!sq) return toast('Prima carica le carte come animazione (sequenza PNG) e trascinala sulla scena');
+    sq.seqStart = 'still'; sq.seqStill = 1;
+    (cur.actions ||= []).push({ id: uid(), when: 'tapScreen', do: 'playSeq', target: sq.id, order: 'rand', then: 'stop', sec2: 2, stopOn: 'rand', exclude: '1' }); if (!cur.hint) cur.hint = 'Tocca per estrarre una carta';
+    dirty(); renderPan(); toast(`Impostato su \u201c${sq.name}\u201d: premi Riproduci e clicca sulla scena`);
+  }
+});
+$('#ePan').addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'pF') await addFiles([...t.files], false);
+  if (t.id === 'pS') await addAnim([...t.files], false);
+  if (t.dataset.asnd && t.files[0]) { const a = cur.actions[+t.dataset.asnd], f = t.files[0]; toast('Carico l\u2019audio\u2026'); try { const up = await upload(f); a.sound = { assetId: up.id, name: f.name }; dirty(); renderPan(); } catch { toast('Audio non caricato'); } }
+  if (t.id === 'pA' && t.files[0]) { const f = t.files[0]; toast('Carico l’audio…'); try { const up = await upload(f); cur.audio = { assetId: up.id, name: f.name, loop: true, vol: .8 }; dirty(); renderPan(); toast('Audio caricato'); } catch (er) { toast('Audio non caricato: ' + (er.message || er.code)); } }
+  if (t.id === 'aL') { cur.audio.loop = t.checked; dirty(); }
+  if (t.id === 'tF' && t.files[0]) { const f = t.files[0]; try { const up = await upload(f), d = await imgSize(up.url); cur.target = { assetId: up.id, w: d.w, h: d.h, name: f.name }; cur.mindAssetId = ''; setPoster(); dirty(true); compiling = null; compileTarget(); } catch (er) { toast('Poster non caricato'); } }
+});
+$('#ePan').addEventListener('input', e => {
+  const k = e.target.dataset.ak, c = e.target.closest('.ac');
+  if (k && c) { const a = cur.actions[+c.dataset.i]; a[k] = e.target.type === 'number' ? parseFloat(e.target.value) || 0 : e.target.value; if (['when', 'do', 'then', 'stopOn'].includes(k)) renderPan(); else c.querySelector('.sum').textContent = sum(a); return dirty(); }
+  if (e.target.id === 'aHint') { cur.hint = e.target.value; return dirty(); }
+  if (e.target.id === 'aV') { cur.audio.vol = +e.target.value; dirty(); }
+  if (e.target.id === 'tO') { cur.posterOpacity = +e.target.value; poster.material.opacity = cur.posterOpacity; dirty(); }
+});
+async function frameCount(f) {
+  if (!('ImageDecoder' in window)) return f.type === 'image/gif' ? 2 : 1;
+  try { if (!(await ImageDecoder.isTypeSupported(f.type))) return 1; const d = new ImageDecoder({ data: await f.arrayBuffer(), type: f.type }); await d.tracks.ready; const n = d.tracks.selectedTrack?.frameCount || 1; d.close(); return n; } catch { return f.type === 'image/gif' ? 2 : 1; }
+}
+async function addFiles(files, toScene) {
+  const still = [];
+  for (const f of files) {
+    if (f.type.startsWith('video/') || (f.type.startsWith('image/') && await frameCount(f) > 1)) await addAnim([f], toScene);
+    else if (f.type.startsWith('image/')) still.push(f);
+  }
+  files = still; if (!files.length) return;
+  if (!assets) return toast('Caricamento non disponibile in questa vista');
+  let n = 0;
+  for (const f of files) {
+    toast(`Carico ${++n}/${files.length}: ${f.name}`);
+    try { const up = await upload(f), d = await imgSize(up.url); const it = { id: up.id, name: f.name, w: d.w, h: d.h }; cur.lib.push(it); if (toScene) addImage(it, { quiet: true }); }
+    catch (e) { toast(`${f.name}: ${e.message || e.code}`); await new Promise(r => setTimeout(r, 1200)); }
+  }
+  dirty(); renderPan(); renderProps(); toast(`${files.length} immagini caricate`);
+}
+/* --- animazioni: tutto diventa una sequenza di PNG (funziona su ogni telefono) --- */
+const MAXS = 1024, nat = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+function fitCanvas(w, h) { const k = Math.min(1, MAXS / Math.max(w, h)); const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); return c; }
+const toPng = c => new Promise(r => c.toBlob(r, 'image/png'));
+async function gifFrames(f) {
+  const { parseGIF, decompressFrames } = await import('https://cdn.jsdelivr.net/npm/gifuct-js@2.1.2/+esm');
+  const gif = parseGIF(await f.arrayBuffer()), fr = decompressFrames(gif, true), W = gif.lsd.width, H = gif.lsd.height;
+  const full = document.createElement('canvas'); full.width = W; full.height = H; const g = full.getContext('2d');
+  const pc = document.createElement('canvas'), pg = pc.getContext('2d'), out = fitCanvas(W, H), og = out.getContext('2d');
+  const blobs = []; let delay = 0, prev = null, saved = null;
+  for (const x of fr) {
+    if (prev?.disposalType === 2) g.clearRect(prev.dims.left, prev.dims.top, prev.dims.width, prev.dims.height);
+    if (prev?.disposalType === 3 && saved) g.putImageData(saved, 0, 0);
+    saved = x.disposalType === 3 ? g.getImageData(0, 0, W, H) : null;
+    pc.width = x.dims.width; pc.height = x.dims.height; pg.putImageData(new ImageData(x.patch, x.dims.width, x.dims.height), 0, 0);
+    g.drawImage(pc, x.dims.left, x.dims.top);
+    og.clearRect(0, 0, out.width, out.height); og.drawImage(full, 0, 0, out.width, out.height); blobs.push(await toPng(out));
+    delay += x.delay || 100; prev = x; toast(`Leggo la GIF: ${blobs.length}/${fr.length}`);
+  }
+  return { blobs, fps: Math.round(Math.min(30, Math.max(1, 1000 / (delay / fr.length)))) };
+}
+async function decodeFrames(f) {
+  const d = new ImageDecoder({ data: await f.arrayBuffer(), type: f.type }); await d.tracks.ready;
+  const n = d.tracks.selectedTrack.frameCount, blobs = []; let out = null, og = null, dur = 0;
+  for (let i = 0; i < n; i++) {
+    const { image } = await d.decode({ frameIndex: i });
+    if (!out) { out = fitCanvas(image.displayWidth, image.displayHeight); og = out.getContext('2d'); }
+    og.clearRect(0, 0, out.width, out.height); og.drawImage(image, 0, 0, out.width, out.height); dur += image.duration || 100000; image.close();
+    blobs.push(await toPng(out)); toast(`Leggo l'animazione: ${i + 1}/${n}`);
+  }
+  d.close(); return { blobs, fps: Math.round(Math.min(30, Math.max(1, 1e6 / (dur / n)))) };
+}
+async function videoFrames(f, fps = 15) {
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.src = URL.createObjectURL(f);
+  await new Promise((ok, ko) => { v.onloadedmetadata = ok; v.onerror = () => ko(new Error('video non leggibile')); });
+  if (!isFinite(v.duration)) { v.currentTime = 1e9; await new Promise(r => v.onseeked = r); }
+  const dur = v.duration, n = Math.min(180, Math.max(1, Math.round(dur * fps))), out = fitCanvas(v.videoWidth, v.videoHeight), og = out.getContext('2d'), blobs = [];
+  for (let i = 0; i < n; i++) {
+    v.currentTime = Math.min(dur - .001, i / fps); await new Promise(r => v.onseeked = r);
+    og.clearRect(0, 0, out.width, out.height); og.drawImage(v, 0, 0, out.width, out.height); blobs.push(await toPng(out));
+    toast(`Estraggo i fotogrammi: ${i + 1}/${n}`);
+  }
+  URL.revokeObjectURL(v.src); return { blobs, fps };
+}
+async function addAnim(files, toScene) {
+  if (!files.length) return; if (!assets) return toast('Caricamento non disponibile in questa vista');
+  try {
+    let blobs, fps = 12, name = files[0].name;
+    if (files.length === 1 && files[0].type.startsWith('image/') && await frameCount(files[0]) > 1) ({ blobs, fps } = 'ImageDecoder' in window ? await decodeFrames(files[0]) : await gifFrames(files[0]));
+    else if (files.length === 1 && files[0].type.startsWith('video/')) ({ blobs, fps } = await videoFrames(files[0]));
+    else { blobs = files.filter(f => f.type.startsWith('image/')).sort(nat); name = name.replace(/[_\-\s]*\d+(\.\w+)$/, '$1'); }
+    if (blobs.length < 2) return toast('Servono almeno 2 fotogrammi');
+    const frames = []; let dim = null;
+    for (const [i, b] of blobs.entries()) { toast(`Carico fotogramma ${i + 1}/${blobs.length}`); const up = await upload(b); frames.push(up.id); if (!dim) dim = await imgSize(up.url); }
+    const it = { id: frames[0], kind: 'seq', name: name.replace(/\.\w+$/, '') + ' (anim)', w: dim.w, h: dim.h, frames, fps };
+    cur.lib.push(it); if (toScene) addImage(it, { quiet: true }); dirty(); renderPan(); renderProps(); toast(`Animazione pronta: ${frames.length} fotogrammi a ${fps} fps`);
+  } catch (e) { toast('Animazione non caricata: ' + (e.message || e.code || e)); }
+}
+const vp = $('#eVp');
+$('#ePan').addEventListener('dragstart', e => { const a = e.target.closest('[data-a]'); if (a) { e.dataTransfer.setData('text/x-asset', a.dataset.a); e.dataTransfer.effectAllowed = 'copy'; } });
+vp.addEventListener('dragover', e => { e.preventDefault(); const d = $('#eDrop'); d.textContent = e.dataTransfer.types.includes('text/x-asset') ? 'Rilascia per aggiungerla alla scena' : 'Rilascia i file per caricarli e aggiungerli'; d.classList.remove('hide'); });
+vp.addEventListener('dragleave', e => { if (!vp.contains(e.relatedTarget)) $('#eDrop').classList.add('hide'); });
+vp.addEventListener('drop', e => {
+  e.preventDefault(); $('#eDrop').classList.add('hide');
+  const id = e.dataTransfer.getData('text/x-asset');
+  if (id) { const it = cur.lib.find(x => x.id === id); if (!it) return; const l = addImage(it); const p = posterHit(e); if (p) { l.pos[0] = r3(p.x); l.pos[1] = r3(p.y - l.h / 2); syncInputs(); } return renderPan(); }
+  addFiles([...e.dataTransfer.files], true);
+});
+function posterHit(e) { const b = R.domElement.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1), cam); const h = ray.intersectObject(poster, false)[0]; return h ? anchor.worldToLocal(h.point.clone()) : null; }
+let toT = 0;
+function toast(t) { const el = $('#eToast'); el.textContent = t; el.classList.remove('hide'); clearTimeout(toT); toT = setTimeout(() => el.classList.add('hide'), 2600); }
+
+/* ---------- PANNELLO PROPRIETÀ ---------- */
+const opt = (o, v) => Object.entries(o).map(([k, n]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${n}</option>`).join('');
+const num = (k, st = .01) => `<input type="number" step="${st}" data-k="${k}">`;
+function renderProps() {
+  if (!cur) return; calcHidden();
+  const rev = [...cur.layers].reverse();
+  const list = `<div class="sec"><h3>Livelli <span style="color:var(--mute);font-weight:600">(${cur.layers.length})</span></h3><div class="lay">${rev.map(l => `
+    <div class="li ${l.id === sel ? 'on' : ''} ${l.visible === false ? 'off' : ''}" data-l="${esc(l.id)}">
+      <div class="tb" style="${l.type !== 'text' ? `background-image:url('${blob(esc(l.assetId || (l.frames || l.cards)[0]))}')` : ''}">${l.type === 'text' ? 'T' : ''}</div><span>${esc(l.name)}</span>
+      <button data-up="${esc(l.id)}" title="Porta avanti">↑</button><button data-dn="${esc(l.id)}" title="Porta indietro">↓</button>
+      <button data-vis="${esc(l.id)}" title="Mostra/nascondi">${ic(l.visible === false ? 'eyo' : 'eye')}</button>
+      <button data-ldup="${esc(l.id)}" title="Duplica">${ic('dup')}</button><button data-lflip="${esc(l.id)}" title="Specchia">${ic('flip')}</button><button data-lctr="${esc(l.id)}" title="Centra sul poster">${ic('ctr')}</button><button data-ldel="${esc(l.id)}" title="Elimina">${ic('del')}</button></div>`).join('') || '<div class="empty">Carica dei PNG dal pannello Immagini o trascinali sulla scena.</div>'}</div></div>`;
+  const l = cur.layers.find(x => x.id === sel);
+  let body;
+  if (!l) body = `<div class="sec"><h3>Impostazioni scena</h3>
+    <div class="fld"><label style="font-size:12px;color:var(--mute)">Descrizione (si vede nella schermata iniziale)</label><textarea data-p="desc">${esc(cur.desc)}</textarea></div>
+    <div class="sw">Riparti quando il poster rientra<input type="checkbox" class="tgl" data-p="replay" ${cur.replay !== false ? 'checked' : ''}></div></div>
+    <div class="sec">
+    <p class="hint" style="font-size:12px;color:var(--mute)">Seleziona un livello nella scena o nella lista per spostarlo e animarlo. Tasti: W sposta, E ruota, R scala, Canc elimina, Ctrl+Z annulla, Spazio anteprima.</p>
+    <p class="hint" style="font-size:12px;color:var(--mute)">Le interazioni (tocchi, comparse, estrazioni) si impostano nel pannello <b>Azioni</b> a sinistra.</p></div>`;
+  else {
+    const a = l.anim, T = l.text;
+    body = `<div class="sec"><h3>Nome del livello</h3><input type="text" data-k="name"></div>
+    ${T ? `<div class="sec"><h3>Testo</h3><textarea data-k="text.value"></textarea>
+      <div class="fl" style="margin-top:8px"><label>Font</label><select data-k="text.font">${opt({ Fredoka: 'Fredoka', Manrope: 'Manrope', 'Playfair Display': 'Playfair', serif: 'Serif', monospace: 'Mono' }, T.font)}</select></div>
+      <div class="fl"><label>Altezza</label><input type="number" step=".01" min=".02" data-k="text.size"></div>
+      <div class="fl"><label>Allineamento</label><select data-k="text.align">${opt({ left: 'Sinistra', center: 'Centro', right: 'Destra' }, T.align)}</select></div>
+      <div class="fl"><label>Colore testo</label><input type="color" data-k="text.color"></div>
+      <div class="fl"><label>Sfondo</label><input type="color" data-k="text.bg"></div>
+      <div class="fl"><label>Opacità sfondo</label><input type="range" min="0" max="1" step=".05" data-k="text.bgAlpha"></div></div>` : ''}
+    ${l.type === 'seq' ? `<div class="sec"><h3>Animazione a fotogrammi (${l.frames.length})</h3>
+      <div class="fl"><label>All'inizio</label><select data-k="seqStart">${opt({ loop: 'Animata subito', still: 'Ferma su un fotogramma' }, l.seqStart || 'loop')}</select></div>
+      ${l.seqStart === 'still' ? `<div class="fl"><label>Fotogramma n\u00b0</label><input type="number" min="1" max="${l.frames.length}" step="1" data-k="seqStill"></div>
+        <div class="th" style="width:90px;margin:0 0 8px 118px;cursor:default"><img id="stillPrev" src="${blob(esc(l.frames[Math.min(l.frames.length, Math.max(1, l.seqStill || 1)) - 1]))}" alt=""></div>
+        <p class="hint" style="font-size:12px;color:var(--mute)">Resta ferma finch\u00e9 un'azione non la fa partire (pannello Azioni).</p>` : `<div class="sw">Ripeti in loop<input type="checkbox" class="tgl" data-k="seqLoop"></div>`}
+      <div class="fl"><label>Fotogrammi/sec</label><input type="number" min="1" max="60" step="1" data-k="fps"></div></div>` : ''}
+    <div class="sec"><h3>Layout</h3>
+      <div class="row"><span></span><span class="ax">X</span><span class="ax">Y</span><span class="ax">Z (profondità)</span></div>
+      <div class="row"><label>Posizione</label>${num('pos.0')}${num('pos.1')}${num('pos.2')}</div>
+      <div class="row"><label>Rotazione °</label>${num('rot.0', 1)}${num('rot.1', 1)}${num('rot.2', 1)}</div>
+      <div class="row"><label>Scala</label>${num('scale.0')}${num('scale.1')}${num('scale.2')}</div>
+      <div class="fl"><label>Scala uniforme</label><input type="number" step=".05" data-k="scale.u"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-pre="flat">Sdraiato sul poster</button><button class="btn sm" data-pre="stand">In piedi (pop-up)</button></div></div>
+    <div class="sec"><h3>Impostazioni rapide</h3>
+      <div class="sw">Visibile<input type="checkbox" class="tgl" data-k="visible"></div>
+      <div class="sw">Guarda sempre la camera<input type="checkbox" class="tgl" data-k="look"></div>
+      <div class="fl"><label>Opacità</label><input type="range" min="0" max="1" step=".05" data-k="opacity"></div></div>
+    <div class="sec"><h3>Animazione</h3>
+      <div class="fl"><label>Entrata</label><select data-k="anim.enter">${opt(ARANIM.ENTER, a.enter)}</select></div>
+      <div class="fl"><label>Durata (s)</label><input type="number" step=".1" min=".1" data-k="anim.dur"></div>
+      <div class="fl"><label>Ritardo (s)</label><input type="number" step=".05" min="0" data-k="anim.delay"></div>
+      <div class="fl"><label>Curva</label><select data-k="anim.ease">${opt(ARANIM.EASES, a.ease)}</select></div>
+      <div class="fl"><label>Poi, in loop</label><select data-k="anim.loop">${opt(ARANIM.LOOP, a.loop)}</select></div>
+      <div class="fl"><label>Velocità</label><input type="range" min=".2" max="3" step=".1" data-k="anim.speed"></div>
+      <div class="fl"><label>Ampiezza</label><input type="range" min="0" max="3" step=".1" data-k="anim.amp"></div>
+      <button class="btn sm g" id="lPrev">${ic('play')}Prova l'animazione</button></div>`;
+  }
+  $('#eProps').innerHTML = list + body; syncInputs();
+}
+const getK = (o, k) => k.split('.').reduce((a, b) => a?.[b], o);
+function setK(o, k, v) { const p = k.split('.'), last = p.pop(); const t = p.reduce((a, b) => a[b], o); t[last] = v; }
+function syncInputs() {
+  const l = cur?.layers.find(x => x.id === sel); if (!l) return;
+  document.querySelectorAll('#eProps [data-k]').forEach(el => {
+    if (el === document.activeElement && el.type !== 'checkbox') return;
+    const k = el.dataset.k, v = k === 'scale.u' ? Math.abs(l.scale[1]) : getK(l, k);
+    if (el.type === 'checkbox') el.checked = ['visible', 'seqLoop', 'noRepeat'].includes(k) ? v !== false : !!v;
+    else el.value = v ?? (k === 'opacity' ? 1 : '');
+  });
+}
+$('#eProps').addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.p) { setK(cur, el.dataset.p, el.type === 'checkbox' ? el.checked : el.value); if (/\.(do|target)$/.test(el.dataset.p)) renderProps(); return dirty(); }
+  const k = el.dataset.k, l = cur.layers.find(x => x.id === sel); if (!k || !l) return;
+  let v = el.type === 'checkbox' ? el.checked : (el.type === 'number' || el.type === 'range') ? parseFloat(el.value) : el.value;
+  if ((el.type === 'number' || el.type === 'range') && !isFinite(v)) return;
+  if (k === 'scale.u') l.scale = [Math.sign(l.scale[0] || 1) * v, v, v];
+  else setK(l, k, v);
+  if (k.startsWith('text.')) { clearTimeout(l._t); l._t = setTimeout(() => rebuildText(l), 150); }
+  if (k === 'name' || k === 'visible') { const li = document.querySelector(`.li[data-l="${CSS.escape(l.id)}"]`); if (li) { li.querySelector('span').textContent = l.name; li.classList.toggle('off', l.visible === false); } if (k === 'visible') attach(); }
+  if (k === 'scale.u') syncInputs();
+  if (k === 'seqStart') { if (v === 'still' && !l.seqStill) l.seqStill = 1; renderProps(); }
+  if (k === 'seqStill') { const im = $('#stillPrev'), i = Math.min(l.frames.length, Math.max(1, v || 1)) - 1; if (im) im.src = blob(l.frames[i]); }
+
+  dirty();
+});
+$('#eProps').addEventListener('click', e => {
+  const g = (a) => e.target.closest(`[data-${a}]`)?.dataset[a];
+  let id;
+  if (id = g('vis')) { e.stopPropagation(); const l = cur.layers.find(x => x.id === id); l.visible = l.visible === false; attach(); renderProps(); return dirty(); }
+  if (id = g('up')) { e.stopPropagation(); return move(id, 1); }
+  if (id = g('ldup')) { e.stopPropagation(); return dupLayer(id); }
+  if (id = g('lflip')) { e.stopPropagation(); return flipLayer(id); }
+  if (id = g('lctr')) { e.stopPropagation(); const c = cur.layers.find(x => x.id === id); c.pos = [0, r3(-c.h * Math.abs(c.scale[1]) / 2), c.pos[2]]; select(id); return dirty(); }
+  if (id = g('ldel')) { e.stopPropagation(); return delLayer(id); }
+  if (id = g('dn')) { e.stopPropagation(); return move(id, -1); }
+  if (id = g('l')) return select(id);
+  const l = cur.layers.find(x => x.id === sel); if (!l) return;
+  if (e.target.closest('#lDel')) delLayer(l.id);
+  if (e.target.closest('#lDup')) dupLayer(l.id);
+  if (e.target.closest('#lFlip')) flipLayer(l.id);
+
+  const pre = g('pre');
+  if (pre === 'flat') { l.rot = [0, 0, 0]; l.pos[1] = r3(-l.h * l.scale[1] / 2); }
+  if (pre === 'stand') { l.rot = [90, 0, 0]; l.pos[1] = r3(Math.min(l.pos[1] + l.h / 2, cur.target.h / cur.target.w / 2 - .02)); l.pos[2] = 0; l.anim.enter = 'popup'; renderProps(); }
+  if (pre) { syncInputs(); dirty(); }
+  if (e.target.closest('#lPrev')) { stopPlay(); play(); }
+
+});
+document.addEventListener('keydown', e => {
+  if (!cur || $('#ed').classList.contains('hide') || e.target.closest('input,textarea,select')) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return undo(); }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && sel) { e.preventDefault(); return delLayer(sel); }
+  const m = { w: 'translate', e: 'rotate', r: 'scale' }[e.key.toLowerCase()];
+  if (m) $(`#eTool [data-m="${m}"]`).click();
+  if (e.key.toLowerCase() === 'f') frontView();
+  if (e.key === ' ') { e.preventDefault(); playing ? stopPlay() : play(); }
+  if (e.key === 'Escape') select(null);
+});
+
+/* ---------- ANTEPRIMA / PUBBLICA ---------- */
+function qr(el, text) { el.innerHTML = ''; try { new QRCode(el, { text, width: 360, height: 360, correctLevel: QRCode.CorrectLevel.M }); } catch { el.textContent = text; } }
+$('#ePrev').onclick = () => {
+  const u = cur.publishedUrl;
+  modal(`<h2>Anteprima scena</h2>
+    <div class="steps"><div><i>1</i><b>Scansiona il codice</b><small>con la fotocamera del telefono</small></div><div><i>2</i><b>Attendi il caricamento</b><small>e consenti la fotocamera</small></div><div><i>3</i><b>Inquadra il target</b><small>il poster qui sotto</small></div></div>
+    <div class="pv"><div class="qr"><div class="box" id="mQr">${u ? '' : '<div class="ph">Non ancora pubblicato.<br>Premi “Pubblica” per avere il QR.</div>'}</div>
+      ${u ? `<b>Scansiona con la Fotocamera</b><a class="link" href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>${downloads ? '<button class="btn sm" id="mQrDl">Scarica QR (PNG)</button>' : ''}` : ''}
+      ${u && cur.updated > (cur.publishedAt || 0) + 5000 ? '<small style="color:#c45a12">Hai modifiche non ancora pubblicate.</small>' : ''}</div>
+    <div><img class="tgimg" src="${blob(esc(cur.target.assetId))}" alt="Poster target"></div></div>`, true);
+  if (u && /^https:\/\//.test(u)) { qr($('#mQr'), u); const d = $('#mQrDl'); if (d) d.onclick = dlQr; }
+};
+async function dlQr() {
+  const c = $('#mQr canvas'); if (!c || !downloads) return;
+  try { const b = await new Promise(r => c.toBlob(r, 'image/png')); await downloads.save({ filename: `QR-${cur.name.replace(/[^\w-]+/g, '_')}.png`, data: b }); } catch { }
+}
+$('#ePub').onclick = async () => {
+  if (saveT) { clearTimeout(saveT); await save(); }
+  const cmd = `Pubblica il progetto AR "${cur.name}"`;
+  modal(`<h2>${cur.publishedUrl ? 'Aggiorna la pubblicazione' : 'Pubblica la scena'}</h2>
+    <p>Gli artefatti non possono usare la fotocamera, quindi la pagina AR vive su un hosting gratuito dedicato (GitHub Pages).</p>
+    <p><b>1.</b> Preparo il pacchetto della scena e lo salvo nei Download.</p>
+    <div class="bar"><i id="mBar"></i></div><p id="mSt" style="font-size:13px;color:var(--mute)">Preparo\u2026</p>
+    <p><b>2.</b> Poi scrivi a Claude in chat:</p>
+    <div class="cmd"><span>${esc(cmd)}</span><button class="btn sm" id="mCp">${ic('copy')}Copia</button></div>
+    <p style="font-size:13px;color:var(--mute)">Quando \u00e8 online, il QR compare in \u201cAnteprima scena\u201d. Dopo ogni modifica ripubblica allo stesso modo: il QR resta uguale.</p>
+    <div style="text-align:right"><button class="btn" id="mAgain" disabled>Scarica di nuovo</button> <button class="btn p" data-close>Fatto</button></div>`);
+  $('#mCp').onclick = async () => { try { await navigator.clipboard.writeText(cmd); $('#mCp').innerHTML = ic('chk') + 'Copiato'; } catch { } };
+  let zipBlob = null;
+  const dl = async () => {
+    if (!downloads) { $('#mSt').textContent = 'Il download non \u00e8 disponibile in questa vista.'; return; }
+    try { await downloads.save({ filename: `AR-${cur.id}.zip`, data: zipBlob }); $('#mSt').innerHTML = `<span class="ok">Salvato nei Download come AR-${esc(cur.id)}.zip</span>`; }
+    catch (e) { $('#mSt').textContent = 'Download annullato. Premi \u201cScarica di nuovo\u201d.'; }
+    $('#mAgain').disabled = false;
+  };
+  $('#mAgain').onclick = dl;
+  try { zipBlob = await buildZip(p => { const b = $('#mBar'); if (b) b.style.width = p + '%'; }); $('#mSt').textContent = `Pacchetto pronto (${(zipBlob.size / 1048576).toFixed(1)} MB)`; await dl(); }
+  catch (e) { $('#mSt').innerHTML = `<span class="bad">Errore nel pacchetto: ${esc(e.message || e)}</span>`; }
+  cur.status = cur.publishedUrl ? 'published' : 'requested'; cur.requestedAt = Date.now(); dirty(true);
+};
+async function buildZip(prog) {
+  const z = new JSZip(), done = {}, ext = (n, d) => ((n || '').match(/\.(\w+)$/)?.[1] || d).toLowerCase();
+  const steps = 2 + cur.layers.length + (cur.audio ? 1 : 0); let n = 0; const tick = () => prog(Math.round(++n / steps * 90));
+  const get = async (id, name) => { if (done[id]) return done[id]; const r = await fetch(blob(id)); if (!r.ok) throw new Error('file mancante (' + name + ')'); z.file(name, await r.blob()); return done[id] = name; };
+  const t = cur.target;
+  const out = { id: cur.id, name: cur.name, desc: cur.desc || '', replay: cur.replay !== false, target: { w: t.w, h: t.h, file: await get(t.assetId, 'target.' + ext(t.name, 'jpg')) }, mind: null, layers: [], audio: null };
+  tick();
+  if (cur.mindAssetId) { try { const j = await (await fetch(blob(cur.mindAssetId))).json(); const b = atob(j.mind), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); z.file('target.mind', u); out.mind = 'target.mind'; } catch { } }
+  tick();
+  for (const [i, l] of cur.layers.entries()) {
+    const c = JSON.parse(JSON.stringify(l)); delete c._t;
+    if (l.type === 'image') { const it = cur.lib.find(a => a.id === l.assetId); c.file = await get(l.assetId, `layers/${String(i).padStart(2, '0')}-${l.id}.${ext(it?.name, 'png')}`); delete c.assetId; }
+    if (l.type === 'seq') { c.files = []; for (const [k, id] of l.frames.entries()) c.files.push(await get(id, `layers/${String(i).padStart(2, '0')}-${l.id}/f${String(k).padStart(3, '0')}.png`)); delete c.frames; }
+    out.layers.push(c); tick();
+  }
+  if (cur.audio) { out.audio = { file: await get(cur.audio.assetId, 'audio.' + ext(cur.audio.name, 'mp3')), loop: !!cur.audio.loop, vol: cur.audio.vol ?? .8 }; tick(); }
+  out.hint = cur.hint || ''; out.actions = JSON.parse(JSON.stringify(cur.actions || [])).map(a => { delete a._f; return a; });
+  for (const a of out.actions) if (a.sound?.assetId) a.sound = { file: await get(a.sound.assetId, `sounds/${a.id}.${ext(a.sound.name, 'mp3')}`) };
+  z.file('project.json', JSON.stringify(out, null, 1)); z.file('index.html', VIEWER);
+  const b = await z.generateAsync({ type: 'blob', compression: 'STORE' }); prog(100); return b;
+}
+
+}
+</script>
+</body>
+</html>
