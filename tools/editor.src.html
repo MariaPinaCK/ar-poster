@@ -239,7 +239,7 @@ const ic = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
 const uid = () => Math.random().toString(36).slice(2, 10);
 const blob = id => '/_blob/' + id;
 const r3 = v => Math.round(v * 1000) / 1000;
-const DEF_ANIM = { enter: 'rise', dur: 1, delay: 0, ease: 'back', loop: 'none', speed: 1, amp: 1 };
+const DEF_ANIM = { enter: 'none', dur: 1, delay: 0, ease: 'back', loop: 'none', speed: 1, amp: 1 };
 
 let db = null, assets = null, downloads = null, projects = [], cur = null, sel = null, tab = 'img';
 let playing = false, t0 = 0, saving = false, again = false, saveT = 0, hist = [], histT = 0, compiling = null;
@@ -619,13 +619,13 @@ function addImage(item, opts = {}) {
   const l = { id: uid(), type: item.kind === 'seq' ? 'seq' : 'image', name: item.name.replace(/\.[^.]+$/, ''), w, h,
     ...(item.kind === 'seq' ? { frames: item.frames, fps: item.fps, seqLoop: true, px: item.w } : { assetId: item.id }),
     pos: [0, r3(-h / 2), opts.z ?? r3(.03 + n * .03)], rot: [0, 0, 0], scale: [1, 1, 1], opacity: 1, visible: true, look: false,
-    anim: { ...DEF_ANIM, delay: opts.delay ?? r3(n * .15) } };
+    anim: { ...DEF_ANIM, delay: opts.delay ?? 0 } };
   cur.layers.push(l); buildLayer(l, cur.layers.length - 1); if (!opts.quiet) select(l.id); dirty(); return l;
 }
 function addText(kind) {
   const ttl = kind === 'title';
   const l = { id: uid(), type: 'text', name: ttl ? 'Titolo' : 'Didascalia', pos: [0, ttl ? .55 : -.5, .08], rot: [0, 0, 0], scale: [1, 1, 1], opacity: 1, visible: true, look: false,
-    anim: { ...DEF_ANIM, enter: ttl ? 'drop' : 'fade', ease: ttl ? 'bounce' : 'out', delay: r3(cur.layers.length * .15) },
+    anim: { ...DEF_ANIM },
     text: ttl ? { value: 'Il mio poster', font: 'Fredoka', weight: 700, color: '#ffffff', bg: '#13c39a', bgAlpha: 1, size: .12, pad: .5, align: 'center' }
       : { value: 'Scrivi qui la descrizione:\nanche su più righe.', font: 'Manrope', weight: 600, color: '#ffffff', bg: '#0b1420', bgAlpha: .72, size: .16, pad: .6, align: 'left' } };
   cur.layers.push(l); rebuildText(l).then(() => select(l.id)); dirty();
@@ -885,7 +885,7 @@ function renderProps() {
       <div class="fl"><label>Poi, in loop</label><select data-k="anim.loop">${opt(ARANIM.LOOP, a.loop)}</select></div>
       <div class="fl"><label>Velocità</label><input type="range" min=".2" max="3" step=".1" data-k="anim.speed"></div>
       <div class="fl"><label>Ampiezza</label><input type="range" min="0" max="3" step=".1" data-k="anim.amp"></div>
-      <button class="btn sm g" id="lPrev">${ic('play')}Prova l'animazione</button></div>`;
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm g" id="lPrev">${ic('play')}Prova l'animazione</button><button class="btn sm" id="lAll" title="Copia questa animazione su tutti i livelli">${ic('chk')}Applica a tutti</button></div></div>`;
   }
   $('#eProps').innerHTML = list + body; syncInputs();
 }
@@ -963,6 +963,7 @@ $('#eProps').addEventListener('click', e => {
   if (pre === 'stand') { l.rot = [90, 0, 0]; l.pos[1] = r3(Math.min(l.pos[1] + l.h / 2, cur.target.h / cur.target.w / 2 - .02)); l.pos[2] = 0; l.anim.enter = 'popup'; renderProps(); }
   if (pre) { syncInputs(); dirty(); }
   if (e.target.closest('#lPrev')) { stopPlay(); play(); }
+  if (e.target.closest('#lAll')) { const n = cur.layers.filter(x => x !== l && x.type !== 'mask').length; cur.layers.forEach(x => { if (x !== l && x.type !== 'mask') x.anim = { ...l.anim }; }); dirty(); toast(`Animazione applicata a ${n} livelli`); const b = $('#lAll'); if (b) b.innerHTML = ic('chk') + 'Applicata a tutti'; }
 
 });
 document.addEventListener('keydown', e => {

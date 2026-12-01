@@ -46,7 +46,7 @@
    "w": 3.31
   },
   {
-   "_a": 5308,
+   "_a": 523,
    "anim": {
     "amp": 1,
     "delay": 0,
@@ -64,7 +64,7 @@
    "parent": "mz3rdm0x",
    "pos": [
     0.03,
-    -10.75,
+    -10.774,
     -2.338
    ],
    "rot": [
@@ -73,9 +73,9 @@
     0
    ],
    "scale": [
-    2.66,
-    2.66,
-    2.66
+    2.49,
+    2.49,
+    2.49
    ],
    "type": "image",
    "visible": true,
@@ -157,11 +157,22 @@
    "file": "layers/03-hbjpqr0d.png"
   },
   {
-   "id": "m9njlcvd",
-   "type": "image",
-   "name": "nuvole 1",
-   "w": 2.766,
+   "_a": 6619,
+   "anim": {
+    "amp": 1,
+    "delay": 0,
+    "dur": 0.5,
+    "ease": "back",
+    "enter": "fade",
+    "loop": "none",
+    "speed": 1
+   },
    "h": 1.815,
+   "id": "m9njlcvd",
+   "look": false,
+   "name": "nuvole 1",
+   "opacity": 1,
+   "parent": "mz3rdm0x",
    "pos": [
     -0.024,
     -2.709,
@@ -177,20 +188,9 @@
     2.98,
     2.98
    ],
-   "opacity": 1,
+   "type": "image",
    "visible": true,
-   "look": false,
-   "anim": {
-    "enter": "fade",
-    "dur": 0.5,
-    "delay": 0,
-    "ease": "back",
-    "loop": "none",
-    "speed": 1,
-    "amp": 1
-   },
-   "parent": "mz3rdm0x",
-   "_a": 6619,
+   "w": 2.766,
    "file": "layers/04-m9njlcvd.png"
   },
   {
@@ -393,7 +393,7 @@
    "opacity": 1,
    "parent": "mz3rdm0x",
    "pos": [
-    1.592,
+    1.465,
     -0.663,
     -0.025
    ],
@@ -403,13 +403,14 @@
     0
    ],
    "scale": [
-    1,
-    1,
-    1
+    1.06,
+    1.06,
+    1.06
    ],
    "type": "image",
    "visible": true,
    "w": 3.938,
+   "_a": 680,
    "file": "layers/10-skuxuc10.png"
   },
   {
@@ -521,11 +522,21 @@
    "file": "layers/13-w1da9nza.png"
   },
   {
-   "id": "ucta8rep",
-   "type": "image",
-   "name": "petali",
-   "w": 1.263,
+   "_a": 13903,
+   "anim": {
+    "amp": 1,
+    "delay": 0,
+    "dur": 0.5,
+    "ease": "back",
+    "enter": "rise",
+    "loop": "none",
+    "speed": 1
+   },
    "h": 1.368,
+   "id": "ucta8rep",
+   "look": false,
+   "name": "petali",
+   "opacity": 1,
    "pos": [
     0.722,
     -2.34,
@@ -541,19 +552,9 @@
     2.31,
     2.31
    ],
-   "opacity": 1,
+   "type": "image",
    "visible": true,
-   "look": false,
-   "anim": {
-    "enter": "rise",
-    "dur": 0.5,
-    "delay": 0,
-    "ease": "back",
-    "loop": "none",
-    "speed": 1,
-    "amp": 1
-   },
-   "_a": 13903,
+   "w": 1.263,
    "file": "layers/14-ucta8rep.png"
   }
  ],
