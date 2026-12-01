@@ -387,8 +387,22 @@ function fit() { const vp = $('#eVp'), w = vp.clientWidth, h = vp.clientHeight; 
 function setPoster() {
   if (poster) { anchor.remove(poster); poster.geometry.dispose(); poster.material.map?.dispose(); poster.material.dispose(); }
   const t = cur.target, h = t.h / t.w, tex = loader.load(blob(t.assetId)); tex.colorSpace = THREE.SRGBColorSpace;
-  poster = new THREE.Mesh(new THREE.PlaneGeometry(1, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: cur.posterOpacity ?? 1, depthWrite: true }));
-  poster.position.z = -.002; poster.renderOrder = 0; anchor.add(poster);
+  poster = new THREE.Mesh(new THREE.PlaneGeometry(1, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: cur.posterOpacity ?? 1, depthWrite: (cur.posterOpacity ?? 1) > .95, alphaTest: .5 }));
+  poster.position.z = -.002; poster.renderOrder = 0; anchor.add(poster); setPortal();
+}
+let portalLine = null;
+async function setPortal() { // buco nel poster: si vede ci\u00f2 che sta dietro (Z negativa) solo attraverso la finestra
+  const pt = cur.portal, h = cur.target.h / cur.target.w;
+  if (poster.material.alphaMap) { poster.material.alphaMap.dispose(); poster.material.alphaMap = null; }
+  if (portalLine) { anchor.remove(portalLine); portalLine.geometry.dispose(); portalLine = null; }
+  if (pt?.on) {
+    let img = null; if (pt.mode === 'mask' && pt.maskAssetId) { img = new Image(); img.src = blob(pt.maskAssetId); await img.decode().catch(() => { img = null; }); }
+    const tx = new THREE.CanvasTexture(ARANIM.portalMask(pt, h, img)); poster.material.alphaMap = tx;
+    if (pt.mode !== 'mask' && pt.rect) { const r = pt.rect, sh = new THREE.Shape(), x0 = r.x - r.w / 2, y0 = r.y - r.h / 2, rr = Math.min(r.r || 0, r.w / 2, r.h / 2);
+      sh.moveTo(x0 + rr, y0); sh.lineTo(x0 + r.w - rr, y0); sh.quadraticCurveTo(x0 + r.w, y0, x0 + r.w, y0 + rr); sh.lineTo(x0 + r.w, y0 + r.h - rr); sh.quadraticCurveTo(x0 + r.w, y0 + r.h, x0 + r.w - rr, y0 + r.h); sh.lineTo(x0 + rr, y0 + r.h); sh.quadraticCurveTo(x0, y0 + r.h, x0, y0 + r.h - rr); sh.lineTo(x0, y0 + rr); sh.quadraticCurveTo(x0, y0, x0 + rr, y0);
+      portalLine = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(sh.getPoints(12)), new THREE.LineBasicMaterial({ color: 0x13c39a })); portalLine.position.z = .001; anchor.add(portalLine); }
+  }
+  poster.material.needsUpdate = true;
 }
 function frontView() { const h = cur.target.h / cur.target.w; cam.position.set(0, Math.max(1, h) * 1.15, Math.max(1, h) * .95); orbit.target.set(0, 0, 0); orbit.update(); }
 function topView() { const h = cur.target.h / cur.target.w; cam.position.set(0, Math.max(1, h) * 1.9, .001); orbit.target.set(0, 0, 0); orbit.update(); }
@@ -599,7 +613,18 @@ function renderPan() {
     <div>${compiling ? (compiling.err ? `<span class="bad">Generazione non riuscita</span><p class="hint">${esc(compiling.err)}</p><button class="btn sm" id="tRe">Riprova</button>` : `<b>Analizzo il poster per il riconoscimento…</b><div class="bar"><i id="tgBar" style="width:${compiling.p}%"></i></div>`)
       : cur.mindAssetId ? `<span class="ok">${ic('chk')} Pronto per il riconoscimento</span>` : `<span class="bad">Da generare</span><br><button class="btn sm" id="tRe" style="margin-top:8px">Genera ora</button>`}</div>
     <label class="btn up" style="margin-top:14px">${ic('up')}Sostituisci poster<input type="file" id="tF" accept="image/png,image/jpeg,image/webp" hidden></label>
-    <div class="fl" style="margin-top:14px"><label>Poster nell'editor</label><input type="range" id="tO" min="0" max="1" step=".05" value="${cur.posterOpacity ?? 1}"></div>`; }
+    <div class="fl" style="margin-top:14px"><label>Poster nell'editor</label><input type="range" id="tO" min="0" max="1" step=".05" value="${cur.posterOpacity ?? 1}"></div>
+    <p class="hint">Abbassalo per vedere e spostare i livelli che stanno dietro il poster.</p>
+    <h3 style="margin-top:18px">${ic('tgt')}Finestra nel poster</h3>
+    <div class="sw">Buca il poster<input type="checkbox" class="tgl" id="pOn" ${cur.portal?.on ? 'checked' : ''}></div>
+    ${cur.portal?.on ? `<p class="hint">I livelli con <b>Z negativa</b> stanno dentro il poster e si vedono solo attraverso il buco, in parallasse. Metti un livello di sfondo che copra tutto il buco, altrimenti si vede il poster vero.</p>
+      <div class="fl"><label>Forma</label><select id="pMode">${opt({ rect: 'Rettangolo', mask: 'Maschera PNG' }, cur.portal.mode || 'rect')}</select></div>
+      ${(cur.portal.mode || 'rect') === 'rect' ? `<div class="row"><span></span><span class="ax">X</span><span class="ax">Y</span><span></span></div>
+        <div class="row"><label>Centro</label><input type="number" step=".01" data-pr="x" value="${cur.portal.rect.x}"><input type="number" step=".01" data-pr="y" value="${cur.portal.rect.y}"><span></span></div>
+        <div class="row"><label>Misura</label><input type="number" step=".01" min=".02" data-pr="w" value="${cur.portal.rect.w}"><input type="number" step=".01" min=".02" data-pr="h" value="${cur.portal.rect.h}"><span></span></div>
+        <div class="fl"><label>Angoli arrotondati</label><input type="number" step=".01" min="0" data-pr="r" value="${cur.portal.rect.r || 0}"></div>`
+      : `<label class="btn up">${ic('up')}${cur.portal.maskName ? 'Sostituisci maschera' : 'Carica maschera PNG'}<input type="file" id="pMask" accept="image/png,image/webp" hidden></label>
+        <p class="hint">PNG con le stesse proporzioni del poster: la zona <b>trasparente</b> diventa il buco.${cur.portal.maskName ? ' Attuale: ' + esc(cur.portal.maskName) : ''}</p>`}` : ''}`; }
 }
 $('#ePan').addEventListener('click', e => {
   const rm = e.target.closest('[data-rm]');
@@ -626,6 +651,9 @@ $('#ePan').addEventListener('change', async e => {
   if (t.dataset.asnd && t.files[0]) { const a = cur.actions[+t.dataset.asnd], f = t.files[0]; toast('Carico l\u2019audio\u2026'); try { const up = await upload(f); a.sound = { assetId: up.id, name: f.name }; dirty(); renderPan(); } catch { toast('Audio non caricato'); } }
   if (t.id === 'pA' && t.files[0]) { const f = t.files[0]; toast('Carico l’audio…'); try { const up = await upload(f); cur.audio = { assetId: up.id, name: f.name, loop: true, vol: .8 }; dirty(); renderPan(); toast('Audio caricato'); } catch (er) { toast('Audio non caricato: ' + (er.message || er.code)); } }
   if (t.id === 'aL') { cur.audio.loop = t.checked; dirty(); }
+  if (t.id === 'pOn') { const h = cur.target.h / cur.target.w; cur.portal ||= { mode: 'rect', rect: { x: 0, y: r3(h * .05), w: .8, h: r3(h * .6), r: .03 } }; cur.portal.on = t.checked; setPortal(); dirty(); renderPan(); }
+  if (t.id === 'pMode') { cur.portal.mode = t.value; setPortal(); dirty(); renderPan(); }
+  if (t.id === 'pMask' && t.files[0]) { const f = t.files[0]; try { const up = await upload(f); cur.portal.maskAssetId = up.id; cur.portal.maskName = f.name; setPortal(); dirty(); renderPan(); } catch { toast('Maschera non caricata'); } }
   if (t.id === 'tF' && t.files[0]) { const f = t.files[0]; try { const up = await upload(f), d = await imgSize(up.url); cur.target = { assetId: up.id, w: d.w, h: d.h, name: f.name }; cur.mindAssetId = ''; setPoster(); dirty(true); compiling = null; compileTarget(); } catch (er) { toast('Poster non caricato'); } }
 });
 $('#ePan').addEventListener('input', e => {
@@ -633,7 +661,8 @@ $('#ePan').addEventListener('input', e => {
   if (k && c) { const a = cur.actions[+c.dataset.i]; a[k] = e.target.type === 'number' ? parseFloat(e.target.value) || 0 : e.target.value; if (['when', 'do', 'then', 'stopOn'].includes(k)) renderPan(); else c.querySelector('.sum').textContent = sum(a); return dirty(); }
   if (e.target.id === 'aHint') { cur.hint = e.target.value; return dirty(); }
   if (e.target.id === 'aV') { cur.audio.vol = +e.target.value; dirty(); }
-  if (e.target.id === 'tO') { cur.posterOpacity = +e.target.value; poster.material.opacity = cur.posterOpacity; dirty(); }
+  if (e.target.id === 'tO') { cur.posterOpacity = +e.target.value; poster.material.opacity = cur.posterOpacity; poster.material.depthWrite = cur.posterOpacity > .95; dirty(); }
+  const pr = e.target.dataset.pr; if (pr && isFinite(parseFloat(e.target.value))) { cur.portal.rect[pr] = parseFloat(e.target.value); clearTimeout(e.target._t); e.target._t = setTimeout(setPortal, 120); dirty(); }
 });
 async function frameCount(f) {
   if (!('ImageDecoder' in window)) return f.type === 'image/gif' ? 2 : 1;
@@ -903,6 +932,7 @@ async function buildZip(prog) {
     out.layers.push(c); tick();
   }
   if (cur.audio) { out.audio = { file: await get(cur.audio.assetId, 'audio.' + ext(cur.audio.name, 'mp3')), loop: !!cur.audio.loop, vol: cur.audio.vol ?? .8 }; tick(); }
+  if (cur.portal?.on) { out.portal = JSON.parse(JSON.stringify(cur.portal)); if (out.portal.mode === 'mask' && out.portal.maskAssetId) out.portal.maskFile = await get(out.portal.maskAssetId, 'portal-mask.png'); delete out.portal.maskAssetId; }
   out.hint = cur.hint || ''; out.actions = JSON.parse(JSON.stringify(cur.actions || [])).map(a => { delete a._f; return a; });
   for (const a of out.actions) if (a.sound?.assetId) a.sound = { file: await get(a.sound.assetId, `sounds/${a.id}.${ext(a.sound.name, 'mp3')}`) };
   z.file('project.json', JSON.stringify(out, null, 1)); z.file('index.html', VIEWER);

@@ -100,5 +100,20 @@ const ARANIM = (() => {
     }
     const f = Math.floor(Math.max(0, t) * fps); return l.seqLoop !== false ? f % n : Math.min(f, n - 1);
   }
-  return { apply, length, textCanvas, seqInit, seqPlay, seqIndex, ENTER, LOOP, EASES };
+  // --- finestra nel poster: maschera bianca = poster pieno, nera = buco
+  function portalMask(pt, hU, maskImg) {
+    const W = 512, H = Math.max(2, Math.round(512 * hU)), c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    if (pt?.mode === 'mask' && maskImg) {
+      const t = document.createElement('canvas'); t.width = W; t.height = H; const tg = t.getContext('2d'); tg.drawImage(maskImg, 0, 0, W, H);
+      const d = tg.getImageData(0, 0, W, H), o = g.getImageData(0, 0, W, H);
+      for (let i = 3; i < d.data.length; i += 4) if (d.data[i] < 128) { o.data[i - 3] = o.data[i - 2] = o.data[i - 1] = 0; }
+      g.putImageData(o, 0, 0);
+    } else if (pt?.rect) {
+      const r = pt.rect, px = x => (x + .5) * W, py = y => (hU / 2 - y) / hU * H, w = r.w * W, h = r.h / hU * H, rad = Math.min((r.r || 0) * W, w / 2, h / 2);
+      g.fillStyle = '#000'; g.beginPath(); g.roundRect(px(r.x) - w / 2, py(r.y) - h / 2, w, h, rad); g.fill();
+    }
+    return c;
+  }
+  return { apply, length, textCanvas, portalMask, seqInit, seqPlay, seqIndex, ENTER, LOOP, EASES };
 })();
