@@ -11,7 +11,8 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#000;color:#fff;font:15px/1.4 Manrope,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-#ar{position:fixed;inset:0;overflow:hidden}
+#ar{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+.att{position:fixed;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom));text-align:center;font-size:10px;opacity:.5;z-index:11}.att a{color:#fff}
 .ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:10}
 #start{background:radial-gradient(120% 90% at 50% 0%,#1d3a35,#05090b 70%)}
 #start img{max-width:min(62vw,300px);max-height:44vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);transform:rotate(-3deg)}
@@ -154,8 +155,8 @@ const ARANIM = (() => {
 </script>
 </head>
 <body>
-<div id="ar"></div>
-<div class="ov" id="start"><img id="sImg" alt=""><h1 id="sName"></h1><p id="sDesc"></p><button class="go" id="sGo">Avvia l'esperienza AR</button><div class="small">Serve l'accesso alla fotocamera. Funziona nel browser, senza app.</div></div>
+<canvas id="ar"></canvas>
+<div class="ov" id="start"><img id="sImg" alt=""><h1 id="sName"></h1><p id="sDesc"></p><button class="go" id="sGo">Avvia l'esperienza AR</button><div class="small">Serve l'accesso alla fotocamera. Funziona nel browser, senza app.</div><div class="att">Motore AR: 8th Wall Engine \u00a9 Niantic Spatial, Inc. \u00b7 <a href="https://github.com/8thwall/engine/blob/main/LICENSE" target="_blank" rel="noopener">XR Engine License</a></div></div>
 <div class="ov hide" id="load"><div class="spin"></div><div id="lTx">Carico la scena…</div></div>
 <div class="ov hide" id="scan"><div class="fr"><img id="scImg" alt=""><i></i><i></i><i></i><i></i></div><b>Inquadra il poster</b></div>
 <div id="ui" class="hide">
@@ -190,42 +191,60 @@ $('#sGo').onclick = async () => {
   try { await startAR(); } catch (e) { fail('Non riesco ad avviare la fotocamera: ' + (e.message || e) + '. Controlla i permessi del browser e riprova.'); }
 };
 
-async function targetSrc() {
-  if (P.mind) return P.mind;
-  $('#lTx').textContent = 'Preparo il riconoscimento del poster (solo la prima volta può richiedere qualche secondo)…';
-  const { Compiler } = await import('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js');
-  const img = await new Promise((ok, ko) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = ko; i.src = P.target.file; });
-  const c = new Compiler(); await c.compileImageTargets([img], p => $('#lTx').textContent = `Preparo il riconoscimento… ${Math.round(p)}%`);
-  return URL.createObjectURL(new Blob([c.exportData()]));
+const XRURL = 'https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1.0.0/dist/xr.js';
+function loadXR() {
+  return new Promise((ok, ko) => {
+    if (window.XR8) return ok();
+    window.addEventListener('xrloaded', () => ok(), { once: true });
+    const s = document.createElement('script'); s.src = XRURL; s.async = true; s.crossOrigin = 'anonymous'; s.dataset.preloadChunks = 'slam';
+    s.onerror = () => ko(new Error('motore AR non scaricato')); document.head.append(s);
+  });
 }
-
+const root = new THREE.Group(), inner = new THREE.Group(); root.add(inner); root.visible = false;
+function sizeCanvas() { const c = $('#ar'), k = Math.min(devicePixelRatio || 1, 2); c.width = Math.round(innerWidth * k); c.height = Math.round(innerHeight * k); }
 async function startAR() {
-  const { MindARThree } = await import('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js');
-  const src = await targetSrc();
-  mt = new MindARThree({ container: $('#ar'), imageTargetSrc: src, uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: .001, filterBeta: 80, warmupTolerance: 2, missTolerance: 4 });
-  ({ renderer: R, scene, camera } = mt);
-  R.outputColorSpace = THREE.SRGBColorSpace; R.setPixelRatio(Math.min(devicePixelRatio, 2));
-  const a = mt.addAnchor(0); anchor = a.group;
-  { const occ = new THREE.Mesh(new THREE.PlaneGeometry(1, P.target.h / P.target.w), new THREE.MeshBasicMaterial({ colorWrite: false })); occ.position.z = -.002; occ.renderOrder = -1; anchor.add(occ); } // il poster vero copre ci\u00f2 che sta sotto
+  $('#lTx').textContent = 'Carico il motore AR…';
+  window.THREE = Object.assign({}, THREE);
+  const tj = await fetch('image-targets/target.json', { cache: 'no-cache' }).then(r => r.json());
+  // coordinate del progetto (larghezza poster = 1) -> coordinate del target 8th Wall (altezza area tracciata = 1)
+  const cr = tj.properties, W = P.target.w, H = P.target.h, s = cr.originalWidth / cr.height;
+  const ux = (cr.left + cr.width / 2 - cr.originalWidth / 2) / W, uy = -(cr.top + cr.height / 2 - cr.originalHeight / 2) / W;
+  inner.scale.setScalar(s); inner.position.set(-ux * s, -uy * s, 0);
+  { const occ = new THREE.Mesh(new THREE.PlaneGeometry(1, H / W), new THREE.MeshBasicMaterial({ colorWrite: false })); occ.position.z = -.002; occ.renderOrder = -1; inner.add(occ); }
   await Promise.all(P.layers.filter(l => l.type === 'text').map(l => document.fonts.load(`700 40px ${l.text.font || 'Fredoka'}`).catch(() => {})));
   const loader = new THREE.TextureLoader();
   await Promise.all(P.layers.map((l, i) => new Promise(ok => {
     const make = tex => {
-      tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = R.capabilities.getMaxAnisotropy();
+      tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
       const g = new THREE.PlaneGeometry(l.w, l.h); g.translate(0, l.h / 2, 0);
       const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: true, alphaTest: .12 });
-      const m = new THREE.Mesh(g, mat); m.renderOrder = i + 1; m.visible = l.visible !== false; anchor.add(m); objs.push({ l, m, mat }); ok();
+      const m = new THREE.Mesh(g, mat); m.renderOrder = i + 1; m.visible = l.visible !== false; inner.add(m); objs.push({ l, m, mat }); ok();
     };
     if (l.type === 'text') { const c = ARANIM.textCanvas(l); l.w = l.text.size * c.width / c.height; l.h = l.text.size; make(new THREE.CanvasTexture(c)); }
     else if (l.type === 'seq') { const c = document.createElement('canvas'); let n = 0; const imgs = l.files.map(f => { const i = new Image(); i.onload = i.onerror = () => { if (++n === imgs.length) { const ok = imgs.filter(x => x.naturalWidth); c.width = Math.max(2, ...ok.map(x => x.naturalWidth)); c.height = Math.max(2, ...ok.map(x => x.naturalHeight)); const f0 = imgs[0].naturalWidth || c.width, px = l.px || (Math.abs(l.h / l.w - c.height / c.width) < .01 ? c.width : f0), nw = l.w * c.width / px, nh = nw * c.height / c.width; l.pos[1] -= (nh - l.h) / 2 * Math.abs(l.scale[1]); l.w = nw; l.h = nh; const tx = new THREE.CanvasTexture(c); tx._seq = { c, g: c.getContext('2d'), imgs, last: -1 }; make(tx); } }; i.src = f; return i; }); }
     else loader.load(l.file, make, undefined, () => ok());
   })));
   objs.sort((x, y) => x.m.renderOrder - y.m.renderOrder);
-  a.onTargetFound = () => { found = true; $('#scan').classList.add('hide'); if (P.hint) { $('#hint').textContent = P.hint; $('#hint').classList.remove('hide'); } if (!seen || P.replay !== false) { t0 = performance.now(); objs.forEach(o => { o.ts = t0; o.shown = !HID.has(o.l.id); o.fix = -1; if (o.l.type === 'seq') Object.assign(o, ARANIM.seqInit(o.l)); }); (P.actions || []).forEach(x => x._f = 0); (P.actions || []).filter(x => x.when === 'start').forEach(run); } seen = true; if (audioEl) { if (actx?.state === 'suspended') actx.resume(); if (P.replay !== false) audioEl.currentTime = 0; audioEl.play().catch(() => {}); } };
-  a.onTargetLost = () => { found = false; $('#scan').classList.remove('hide'); $('#hint').classList.add('hide'); if (audioEl && P.replay !== false) audioEl.pause(); };
-  await mt.start();
-  $('#load').classList.add('hide'); $('#scan').classList.remove('hide'); $('#ui').classList.remove('hide');
-  R.setAnimationLoop(frame);
+  await loadXR();
+  if (XR8.loadChunk) await XR8.loadChunk('slam').catch(() => {});
+  const onFound = () => { found = true; $('#scan').classList.add('hide'); if (P.hint) { $('#hint').textContent = P.hint; $('#hint').classList.remove('hide'); } if (!seen || P.replay !== false) { t0 = performance.now(); objs.forEach(o => { o.ts = t0; o.shown = !HID.has(o.l.id); o.fix = -1; if (o.l.type === 'seq') Object.assign(o, ARANIM.seqInit(o.l)); }); (P.actions || []).forEach(x => x._f = 0); (P.actions || []).filter(x => x.when === 'start').forEach(run); } seen = true; if (audioEl) { if (actx?.state === 'suspended') actx.resume(); if (P.replay !== false) audioEl.currentTime = 0; audioEl.play().catch(() => {}); } };
+  const onLost = () => { found = false; root.visible = false; $('#scan').classList.remove('hide'); $('#hint').classList.add('hide'); if (audioEl && P.replay !== false) audioEl.pause(); };
+  const place = d => { root.position.copy(d.position); root.quaternion.copy(d.rotation); root.scale.setScalar(d.scale); root.visible = true; };
+  XR8.XrController.configure({ imageTargetData: [tj], disableWorldTracking: true });
+  XR8.addCameraPipelineModules([
+    XR8.GlTextureRenderer.pipelineModule(), XR8.Threejs.pipelineModule(), XR8.XrController.pipelineModule(),
+    { name: 'posterar',
+      onStart: () => { ({ scene, camera, renderer: R } = XR8.Threejs.xrScene()); R.outputColorSpace = THREE.SRGBColorSpace; scene.add(root); camera.position.set(0, 0, 0); XR8.XrController.updateCameraProjectionMatrix({ origin: camera.position, facing: camera.quaternion }); anchor = root; $('#load').classList.add('hide'); $('#scan').classList.remove('hide'); $('#ui').classList.remove('hide'); },
+      onUpdate: () => frame(),
+      onRender: () => post(),
+      onCameraStatusChange: ({ status }) => { if (status === 'failed') fail('Non riesco ad aprire la fotocamera: controlla i permessi del browser e ricarica la pagina.'); },
+      onException: e => console.error(e),
+      listeners: [
+        { event: 'reality.imagefound', process: ({ detail }) => { place(detail); onFound(); } },
+        { event: 'reality.imageupdated', process: ({ detail }) => place(detail) },
+        { event: 'reality.imagelost', process: () => onLost() } ] } ]);
+  sizeCanvas(); addEventListener('resize', sizeCanvas);
+  XR8.run({ canvas: $('#ar'), allowedDevices: XR8.XrConfig.device().ANY });
 }
 
 function frame() {
@@ -233,7 +252,8 @@ function frame() {
   const now = performance.now();
   for (const o of objs) { const lt = t0 == null ? 0 : (now - (o.ts ?? t0)) / 1000; if (o.l.type === 'seq') seq(o.l, o.mat.map, lt, o); ARANIM.apply(o.l, o.m, o.mat, lt); if (HID.has(o.l.id) && !o.shown) o.mat.visible = false; if (o.l.look) o.m.lookAt(camera.getWorldPosition(new THREE.Vector3())); }
   if (found && t0 != null) { const T = (now - t0) / 1000; for (const x of P.actions || []) if (x.when === 'after' && !x._f && T >= (+x.sec || 0)) { x._f = 1; run(x); } }
-  R.render(scene, camera);
+}
+function post() {
   if (recState || snap) composite();
   if (snap) { snap = false; comp.toBlob(b => showRes(b, 'image'), 'image/jpeg', .92); }
 }
@@ -266,15 +286,10 @@ function run(a) {
 }
 /* --- cattura: video della camera + scena 3D in un unico canvas --- */
 function composite() {
-  const box = $('#ar').getBoundingClientRect(), k = Math.min(2, 1440 / Math.max(box.width, box.height) * (devicePixelRatio > 1 ? 1 : 1)) || 1;
-  const W = Math.round(box.width * k / 2) * 2, H = Math.round(box.height * k / 2) * 2;
+  const c = $('#ar'), k = Math.min(1, 1440 / Math.max(c.width, c.height)), W = Math.round(c.width * k / 2) * 2, H = Math.round(c.height * k / 2) * 2;
   if (!comp) { comp = document.createElement('canvas'); cg = comp.getContext('2d'); }
   if (comp.width !== W || comp.height !== H) { comp.width = W; comp.height = H; }
-  const v = mt.video, st = v.style, sx = W / box.width;
-  cg.fillStyle = '#000'; cg.fillRect(0, 0, W, H);
-  cg.drawImage(v, parseFloat(st.left || 0) * sx, parseFloat(st.top || 0) * sx, parseFloat(st.width || box.width) * sx, parseFloat(st.height || box.height) * sx);
-  const gl = R.domElement, gb = gl.getBoundingClientRect();
-  cg.drawImage(gl, (gb.left - box.left) * sx, (gb.top - box.top) * sx, gb.width * sx, gb.height * sx);
+  cg.drawImage(c, 0, 0, W, H);
 }
 $('#ph').onclick = () => { snap = true; flash(); };
 $('#sw').onclick = () => { t0 = performance.now(); if (audioEl) { audioEl.currentTime = 0; if (found) audioEl.play().catch(() => {}); } };
