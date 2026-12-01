@@ -11,7 +11,8 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#000;color:#fff;font:15px/1.4 Manrope,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-#ar{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+#ar{position:fixed;left:0;top:50%;transform:translateY(-50%);width:100vw;display:block}
+body{background:radial-gradient(120% 80% at 50% 50%,#16202a,#000)}
 .att{position:fixed;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom));text-align:center;font-size:10px;opacity:.5;z-index:11}.att a{color:#fff}
 .ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:10}
 #start{background:radial-gradient(120% 90% at 50% 0%,#1d3a35,#05090b 70%)}
@@ -201,7 +202,9 @@ function loadXR() {
   });
 }
 const root = new THREE.Group(), inner = new THREE.Group(); root.add(inner); root.visible = false;
-function sizeCanvas() { const c = $('#ar'), k = Math.min(devicePixelRatio || 1, 2); c.width = Math.round(innerWidth * k); c.height = Math.round(innerHeight * k); }
+function sizeCanvas() { // stessa proporzione della fotocamera (3:4): niente zoom forzato, si vede tutto il poster
+  const c = $('#ar'), k = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = Math.min(innerHeight, w * 4 / 3);
+  c.style.width = w + 'px'; c.style.height = h + 'px'; c.width = Math.round(w * k); c.height = Math.round(h * k); }
 async function startAR() {
   $('#lTx').textContent = 'Carico il motore AR…';
   window.THREE = Object.assign({}, THREE);
@@ -267,7 +270,7 @@ const ray = new THREE.Raycaster();
 const HID = new Set((P.actions || []).filter(a => a.do === 'show' && a.when !== 'start').map(a => a.target).filter(Boolean));
 $('#ar').addEventListener('click', e => {
   if (!found || !anchor) return;
-  ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1), camera);
+  const b = $('#ar').getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1), camera);
   const A = P.actions || [], hits = ray.intersectObjects(objs.filter(o => o.mat.visible).map(o => o.m), false).sort((a, b) => b.object.renderOrder - a.object.renderOrder);
   for (const h of hits) { const o = objs.find(x => x.m === h.object), m = A.filter(a => a.when === 'tapLayer' && a.src === o.l.id); if (m.length) return m.forEach(run); }
   A.filter(a => a.when === 'tapScreen').forEach(run);
