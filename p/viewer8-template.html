@@ -204,7 +204,9 @@ function loadXR() {
 const root = new THREE.Group(), inner = new THREE.Group(); root.add(inner); root.visible = false;
 function sizeCanvas() { // stessa proporzione della fotocamera (3:4): niente zoom forzato, si vede tutto il poster
   const c = $('#ar'), k = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = Math.min(innerHeight, w * 4 / 3);
-  c.style.width = w + 'px'; c.style.height = h + 'px'; c.width = Math.round(w * k); c.height = Math.round(h * k); }
+  CSSW = w + 'px'; CSSH = h + 'px'; c.style.width = CSSW; c.style.height = CSSH; c.width = Math.round(w * k); c.height = Math.round(h * k); }
+let CSSW = '', CSSH = '';
+function keepCss() { const c = $('#ar'); if (c.style.width !== CSSW || c.style.height !== CSSH) { c.style.width = CSSW; c.style.height = CSSH; } } // il motore imposta la misura CSS = pixel reali (zoom x2 sui telefoni): la riportiamo allo schermo
 async function startAR() {
   $('#lTx').textContent = 'Carico il motore AR…';
   window.THREE = Object.assign({}, THREE);
@@ -238,7 +240,7 @@ async function startAR() {
     XR8.GlTextureRenderer.pipelineModule(), XR8.Threejs.pipelineModule(), XR8.XrController.pipelineModule(),
     { name: 'posterar',
       onStart: () => { ({ scene, camera, renderer: R } = XR8.Threejs.xrScene()); R.outputColorSpace = THREE.SRGBColorSpace; scene.add(root); camera.position.set(0, 0, 0); XR8.XrController.updateCameraProjectionMatrix({ origin: camera.position, facing: camera.quaternion }); anchor = root; $('#load').classList.add('hide'); $('#scan').classList.remove('hide'); $('#ui').classList.remove('hide'); },
-      onUpdate: () => frame(),
+      onUpdate: () => { keepCss(); frame(); },
       onRender: () => post(),
       onCameraStatusChange: ({ status }) => { if (status === 'failed') fail('Non riesco ad aprire la fotocamera: controlla i permessi del browser e ricarica la pagina.'); },
       onException: e => console.error(e),
