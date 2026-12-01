@@ -52,7 +52,7 @@
     "delay": 0,
     "dur": 0.5,
     "ease": "back",
-    "enter": "fade",
+    "enter": "none",
     "loop": "none",
     "speed": 1
    },
@@ -485,7 +485,7 @@
    "file": "layers/12-1s00vx05.png"
   },
   {
-   "_a": 2353,
+   "_a": 14266,
    "anim": {
     "amp": 1,
     "delay": 0.9,
@@ -501,9 +501,9 @@
    "name": "dettagli2",
    "opacity": 1,
    "pos": [
-    -0.102,
-    -0.857,
-    0.21
+    0.14,
+    -1.318,
+    0.087
    ],
    "rot": [
     0,
@@ -511,14 +511,50 @@
     0
    ],
    "scale": [
-    3,
-    3,
-    3
+    3.44,
+    3.44,
+    3.44
    ],
    "type": "image",
    "visible": true,
    "w": 1.536,
    "file": "layers/13-w1da9nza.png"
+  },
+  {
+   "id": "ucta8rep",
+   "type": "image",
+   "name": "petali",
+   "w": 1.263,
+   "h": 1.368,
+   "pos": [
+    0.722,
+    -2.34,
+    0.45
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    2.31,
+    2.31,
+    2.31
+   ],
+   "opacity": 1,
+   "visible": true,
+   "look": false,
+   "anim": {
+    "enter": "rise",
+    "dur": 0.5,
+    "delay": 0,
+    "ease": "back",
+    "loop": "none",
+    "speed": 1,
+    "amp": 1
+   },
+   "_a": 13903,
+   "file": "layers/14-ucta8rep.png"
   }
  ],
  "audio": null,
