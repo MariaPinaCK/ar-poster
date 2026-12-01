@@ -112,7 +112,7 @@ async function startAR() {
   const ux = (cr.left + cr.width / 2 - cr.originalWidth / 2) / W, uy = -(cr.top + cr.height / 2 - cr.originalHeight / 2) / W;
   inner.scale.setScalar(s); inner.position.set(-ux * s, -uy * s, 0);
   { // occlusore: il poster vero copre ci\u00f2 che sta dietro; con la finestra solo il buco lascia vedere l'interno
-    const hU = H / W, om = { colorWrite: false };
+    const hU = H / W, om = { colorWrite: false, transparent: true }; // trasparente: cos\u00ec rispetta renderOrder (dopo il contenuto mascherato)
     if (P.portal?.on) {
       let img = null; if (P.portal.mode === 'mask' && P.portal.maskFile) { img = new Image(); img.src = P.portal.maskFile; await img.decode().catch(() => { img = null; }); }
       const tx = new THREE.CanvasTexture(ARANIM.portalMask(P.portal, hU, img));
@@ -131,10 +131,14 @@ async function startAR() {
       const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: true, alphaTest: .12 });
       const m = new THREE.Mesh(g, mat); m.renderOrder = i + 1; m.visible = l.visible !== false; inner.add(m); objs.push({ l, m, mat }); ok();
     };
+    if (l.type === 'mask') { const mat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide, transparent: true });
+      const fin = () => { const m = new THREE.Mesh(ARANIM.maskGeom(THREE, l), mat); m.visible = l.visible !== false; inner.add(m); objs.push({ l, m, mat }); ok(); };
+      if (l.shape === 'png' && l.maskFile) loader.load(l.maskFile, t => { mat.alphaMap = t; mat.alphaTest = .5; fin(); }, undefined, fin); else fin(); return; }
     if (l.type === 'text') { const c = ARANIM.textCanvas(l); l.w = l.text.size * c.width / c.height; l.h = l.text.size; make(new THREE.CanvasTexture(c)); }
     else if (l.type === 'seq') { const c = document.createElement('canvas'); let n = 0; const imgs = l.files.map(f => { const i = new Image(); i.onload = i.onerror = () => { if (++n === imgs.length) { const ok = imgs.filter(x => x.naturalWidth); c.width = Math.max(2, ...ok.map(x => x.naturalWidth)); c.height = Math.max(2, ...ok.map(x => x.naturalHeight)); const f0 = imgs[0].naturalWidth || c.width, px = l.px || (Math.abs(l.h / l.w - c.height / c.width) < .01 ? c.width : f0), nw = l.w * c.width / px, nh = nw * c.height / c.width; l.pos[1] -= (nh - l.h) / 2 * Math.abs(l.scale[1]); l.w = nw; l.h = nh; const tx = new THREE.CanvasTexture(c); tx._seq = { c, g: c.getContext('2d'), imgs, last: -1 }; make(tx); } }; i.src = f; return i; }); }
     else loader.load(l.file, make, undefined, () => ok());
   })));
+  { const plan = ARANIM.maskPlan(P.layers); objs.forEach(o => { const p = plan[P.layers.indexOf(o.l)]; o.m.renderOrder = p.order; ARANIM.stencil(THREE, o.mat, p.mode, p.ref); }); }
   objs.sort((x, y) => x.m.renderOrder - y.m.renderOrder);
   await loadXR();
   if (XR8.loadChunk) await XR8.loadChunk('slam').catch(() => {});
@@ -146,7 +150,7 @@ async function startAR() {
     XR8.GlTextureRenderer.pipelineModule(), XR8.Threejs.pipelineModule(), XR8.XrController.pipelineModule(),
     { name: 'posterar',
       onStart: () => { ({ scene, camera, renderer: R } = XR8.Threejs.xrScene()); R.outputColorSpace = THREE.SRGBColorSpace; scene.add(root); camera.position.set(0, 0, 0); XR8.XrController.updateCameraProjectionMatrix({ origin: camera.position, facing: camera.quaternion }); anchor = root; $('#load').classList.add('hide'); $('#scan').classList.remove('hide'); $('#ui').classList.remove('hide'); },
-      onUpdate: () => { keepCss(); frame(); },
+      onUpdate: () => { keepCss(); R && R.clearStencil(); frame(); },
       onRender: () => post(),
       onCameraStatusChange: ({ status }) => { if (status === 'failed') fail('Non riesco ad aprire la fotocamera: controlla i permessi del browser e ricarica la pagina.'); },
       onException: e => console.error(e),
@@ -155,7 +159,7 @@ async function startAR() {
         { event: 'reality.imageupdated', process: ({ detail }) => place(detail) },
         { event: 'reality.imagelost', process: () => onLost() } ] } ]);
   sizeCanvas(); addEventListener('resize', sizeCanvas);
-  XR8.run({ canvas: $('#ar'), allowedDevices: XR8.XrConfig.device().ANY });
+  XR8.run({ canvas: $('#ar'), allowedDevices: XR8.XrConfig.device().ANY, glContextConfig: { stencil: true } });
 }
 
 function frame() {

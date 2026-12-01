@@ -98,6 +98,10 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .li button{width:22px;height:24px;border-radius:6px;display:grid;place-items:center;color:var(--mute)}
 .li button:hover{background:#fff;color:var(--ink)}
 .li.off span{opacity:.45}
+.li.fold{background:#f1faf7}.li.fold .tb{background:var(--accs);color:var(--acc2)}
+.li.kid{margin-left:22px;border-left:2px solid var(--accs);border-radius:0 8px 8px 0}
+.li.kid.empty{font-size:12px;color:var(--mute);padding:8px}
+.li.drop{outline:2px dashed var(--acc)}.lay.drop{outline:2px dashed var(--line)}
 .row{display:grid;grid-template-columns:78px repeat(3,minmax(0,1fr));gap:6px;align-items:center;margin-bottom:8px}
 .row label,.fl label{font-size:12px;color:var(--mute)}
 .row .ax{font-size:11px;color:var(--mute);text-align:center}
@@ -173,6 +177,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
  <symbol id="i-act" viewBox="0 0 24 24"><path d="M9 11V5a2 2 0 0 1 4 0v5M13 10V8a2 2 0 0 1 4 0v4M17 11a2 2 0 0 1 4 0v3a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3l-3-5a2 2 0 0 1 3-2l2 2"/></symbol>
 <symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v18M9 7 3 17h6zM15 7l6 10h-6z"/></symbol>
 <symbol id="i-ctr" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
+<symbol id="i-fold" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
 <symbol id="i-chk" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></symbol>
 </defs></svg>
 
@@ -388,7 +393,7 @@ function setPoster() {
   if (poster) { anchor.remove(poster); poster.geometry.dispose(); poster.material.map?.dispose(); poster.material.dispose(); }
   const t = cur.target, h = t.h / t.w, tex = loader.load(blob(t.assetId)); tex.colorSpace = THREE.SRGBColorSpace;
   poster = new THREE.Mesh(new THREE.PlaneGeometry(1, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: cur.posterOpacity ?? 1, depthWrite: (cur.posterOpacity ?? 1) > .95, alphaTest: .5 }));
-  poster.position.z = -.002; poster.renderOrder = 0; anchor.add(poster); setPortal();
+  poster.position.z = -.002; poster.renderOrder = 0; anchor.add(poster); setPortal(); applyPlan();
 }
 let portalLine = null;
 async function setPortal() { // buco nel poster: si vede ci\u00f2 che sta dietro (Z negativa) solo attraverso la finestra
@@ -409,6 +414,13 @@ function topView() { const h = cur.target.h / cur.target.w; cam.position.set(0, 
 
 function buildLayer(l, i) {
   let tex;
+  if (l.type === 'mask') {
+    const mat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide, transparent: true });
+    if (l.shape === 'png' && l.maskAssetId) { const t = loader.load(blob(l.maskAssetId)); mat.alphaMap = t; mat.alphaTest = .5; }
+    const mesh = new THREE.Mesh(ARANIM.maskGeom(THREE, l), mat); mesh.userData.id = l.id; mesh.userData.mask = 1;
+    const line = new THREE.LineLoop(maskOutline(l), new THREE.LineBasicMaterial({ color: 0x13c39a, depthTest: false })); line.renderOrder = 9999; mesh.add(line);
+    anchor.add(mesh); objs[l.id] = { mesh, mat, line }; applyPlan(); ARANIM.apply(l, mesh, mat, null); return;
+  }
   if (l.type === 'text') {
     const c = ARANIM.textCanvas(l), h = l.text.size || .12; l.h = h; l.w = r3(h * c.width / c.height);
     tex = new THREE.CanvasTexture(c);
@@ -421,12 +433,28 @@ function buildLayer(l, i) {
   const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: true, alphaTest: .12 });
   const mesh = new THREE.Mesh(g, mat); mesh.userData.id = l.id; mesh.renderOrder = i + 1; mesh.visible = l.visible !== false;
   anchor.add(mesh); objs[l.id] = { mesh, mat };
-  ARANIM.apply(l, mesh, mat, null);
+  ARANIM.apply(l, mesh, mat, null); applyPlan();
+}
+function maskOutline(l) {
+  const pts = [], w = l.w, h = l.h;
+  if (l.shape === 'ellipse') for (let i = 0; i < 64; i++) { const a = i / 64 * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * w / 2, h / 2 + Math.sin(a) * h / 2, .001)); }
+  else { const g = ARANIM.maskGeom(THREE, { ...l, shape: l.shape === 'png' ? 'rect' : l.shape }), p = g.attributes.position; // contorno dal bordo della forma
+    const sh = new THREE.Shape(); const r = Math.min(l.shape === 'png' ? 0 : (l.r || 0), w / 2, h / 2), x = -w / 2, y = 0;
+    sh.moveTo(x + r, y); sh.lineTo(x + w - r, y); sh.quadraticCurveTo(x + w, y, x + w, y + r); sh.lineTo(x + w, y + h - r); sh.quadraticCurveTo(x + w, y + h, x + w - r, y + h); sh.lineTo(x + r, y + h); sh.quadraticCurveTo(x, y + h, x, y + h - r); sh.lineTo(x, y + r); sh.quadraticCurveTo(x, y, x + r, y);
+    sh.getPoints(8).forEach(q => pts.push(new THREE.Vector3(q.x, q.y, .001))); g.dispose(); }
+  return new THREE.BufferGeometry().setFromPoints(pts);
+}
+let clipOff = false; // solo editor: mostra il contenuto anche fuori dalla maschera
+function applyPlan() {
+  if (!cur) return; const plan = ARANIM.maskPlan(cur.layers);
+  cur.layers.forEach((l, i) => { const o = objs[l.id]; if (!o) return; const p = plan[i]; o.mesh.renderOrder = p.order;
+    ARANIM.stencil(THREE, o.mat, clipOff && p.mode === 'test' ? 'none' : p.mode, p.ref); });
+  if (poster) { ARANIM.stencil(THREE, poster.material, cur.layers.some(l => l.type === 'mask') && !clipOff ? 'test' : 'none', 0); }
 }
 function dropLayer(id) { const o = objs[id]; if (!o) return; if (tc.object === o.mesh) tc.detach(); anchor.remove(o.mesh); o.mesh.geometry.dispose(); o.mat.map?.dispose(); o.mat.dispose(); delete objs[id]; }
 function rebuildAll() { Object.keys(objs).forEach(dropLayer); cur.layers.forEach(buildLayer); attach(); }
 async function rebuildText(l) { await document.fonts.load(`700 40px ${l.text.font || 'Fredoka'}`).catch(() => {}); const i = cur.layers.indexOf(l); dropLayer(l.id); buildLayer(l, i); attach(); }
-function reorder() { cur.layers.forEach((l, i) => { if (objs[l.id]) objs[l.id].mesh.renderOrder = i + 1; }); }
+function reorder() { applyPlan(); }
 function attach() { const o = sel && objs[sel]; if (o && !playing && cur.layers.find(l => l.id === sel)?.visible !== false) tc.attach(o.mesh); else tc.detach(); }
 function readBack() {
   const l = cur.layers.find(x => x.id === sel), o = objs[sel]; if (!l || !o) return;
@@ -439,7 +467,7 @@ function readBack() {
 function pick(e) {
   const b = R.domElement.getBoundingClientRect(), v = new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1);
   ray.setFromCamera(v, cam);
-  const hits = ray.intersectObjects(Object.values(objs).map(o => o.mesh).filter(m => m.visible), false);
+  const hits = ray.intersectObjects(Object.values(objs).map(o => o.mesh).filter(m => m.visible && !m.userData.mask), false);
   let id = null;
   for (const h of hits) { // ignora i pixel trasparenti quando possibile
     const img = h.object.material.map?.image, uv = h.uv;
@@ -519,6 +547,7 @@ function loop() {
     if (playing || !tc.dragging || tc.object !== o.mesh) ARANIM.apply(l, o.mesh, o.mat, lt);
     if (HID.has(l.id)) { if (playing && !r?.shown) o.mat.visible = false; if (!playing) o.mat.opacity *= .35; }
     if (l.look) { o.mesh.lookAt(cam.position); }
+    if (o.line) o.line.visible = !playing;
   }
   if (playing) for (const a of cur.actions || []) if (a.when === 'after' && !a._f && t >= (+a.sec || 0)) { a._f = 1; run(a); }
   R.render(scene, cam);
@@ -577,13 +606,20 @@ function addText(kind) {
   cur.layers.push(l); rebuildText(l).then(() => select(l.id)); dirty();
 }
 function select(id) { sel = id; attach(); renderProps(); }
-function delLayer(id) { dropLayer(id); cur.layers = cur.layers.filter(l => l.id !== id); (cur.actions || []).forEach(a => { if (a.target === id) a.target = ''; if (a.src === id) a.src = ''; }); if (tab === 'act') renderPan(); if (sel === id) sel = null; reorder(); renderProps(); dirty(); }
+function delLayer(id) { dropLayer(id); cur.layers = cur.layers.filter(l => l.id !== id); cur.layers.forEach(l => { if (l.parent === id) delete l.parent; }); (cur.actions || []).forEach(a => { if (a.target === id) a.target = ''; if (a.src === id) a.src = ''; }); if (tab === 'act') renderPan(); if (sel === id) sel = null; reorder(); renderProps(); dirty(); }
 function dupLayer(id) {
   const s = cur.layers.find(l => l.id === id); if (!s) return;
   const l = JSON.parse(JSON.stringify(s)); l.id = uid(); l.name += ' copia'; l.pos[0] = r3(l.pos[0] + .05); l.pos[2] = r3(l.pos[2] + .02);
   const i = cur.layers.indexOf(s) + 1; cur.layers.splice(i, 0, l);
   (l.type === 'text' ? rebuildText(l) : Promise.resolve(buildLayer(l, i))).then(() => { reorder(); select(l.id); }); dirty();
 }
+function addMask() {
+  const hU = cur.target.h / cur.target.w, w = .8, h = r3(Math.min(hU * .6, 1));
+  const l = { id: uid(), type: 'mask', name: 'Maschera ' + (cur.layers.filter(x => x.type === 'mask').length + 1), shape: 'rect', r: .03, w, h,
+    pos: [0, r3(-h / 2), .001], rot: [0, 0, 0], scale: [1, 1, 1], opacity: 1, visible: true, anim: { ...DEF_ANIM, enter: 'none' } };
+  cur.layers.unshift(l); buildLayer(l, 0); select(l.id); dirty(); toast('Trascina i livelli dentro la cartella della maschera');
+}
+function rebuildMask(l) { const i = cur.layers.indexOf(l); dropLayer(l.id); buildLayer(l, i); attach(); }
 function flipLayer(id) { const l = cur.layers.find(x => x.id === id); if (!l) return; l.scale[0] = -l.scale[0]; syncInputs(); dirty(); }
 function move(id, d) { const i = cur.layers.findIndex(l => l.id === id), j = i + d; if (j < 0 || j >= cur.layers.length) return; [cur.layers[i], cur.layers[j]] = [cur.layers[j], cur.layers[i]]; reorder(); renderProps(); dirty(); }
 
@@ -615,16 +651,7 @@ function renderPan() {
     <label class="btn up" style="margin-top:14px">${ic('up')}Sostituisci poster<input type="file" id="tF" accept="image/png,image/jpeg,image/webp" hidden></label>
     <div class="fl" style="margin-top:14px"><label>Poster nell'editor</label><input type="range" id="tO" min="0" max="1" step=".05" value="${cur.posterOpacity ?? 1}"></div>
     <p class="hint">Abbassalo per vedere e spostare i livelli che stanno dietro il poster.</p>
-    <h3 style="margin-top:18px">${ic('tgt')}Finestra nel poster</h3>
-    <div class="sw">Buca il poster<input type="checkbox" class="tgl" id="pOn" ${cur.portal?.on ? 'checked' : ''}></div>
-    ${cur.portal?.on ? `<p class="hint">I livelli con <b>Z negativa</b> stanno dentro il poster e si vedono solo attraverso il buco, in parallasse. Metti un livello di sfondo che copra tutto il buco, altrimenti si vede il poster vero.</p>
-      <div class="fl"><label>Forma</label><select id="pMode">${opt({ rect: 'Rettangolo', mask: 'Maschera PNG' }, cur.portal.mode || 'rect')}</select></div>
-      ${(cur.portal.mode || 'rect') === 'rect' ? `<div class="row"><span></span><span class="ax">X</span><span class="ax">Y</span><span></span></div>
-        <div class="row"><label>Centro</label><input type="number" step=".01" data-pr="x" value="${cur.portal.rect.x}"><input type="number" step=".01" data-pr="y" value="${cur.portal.rect.y}"><span></span></div>
-        <div class="row"><label>Misura</label><input type="number" step=".01" min=".02" data-pr="w" value="${cur.portal.rect.w}"><input type="number" step=".01" min=".02" data-pr="h" value="${cur.portal.rect.h}"><span></span></div>
-        <div class="fl"><label>Angoli arrotondati</label><input type="number" step=".01" min="0" data-pr="r" value="${cur.portal.rect.r || 0}"></div>`
-      : `<label class="btn up">${ic('up')}${cur.portal.maskName ? 'Sostituisci maschera' : 'Carica maschera PNG'}<input type="file" id="pMask" accept="image/png,image/webp" hidden></label>
-        <p class="hint">PNG con le stesse proporzioni del poster: la zona <b>trasparente</b> diventa il buco.${cur.portal.maskName ? ' Attuale: ' + esc(cur.portal.maskName) : ''}</p>`}` : ''}`; }
+    <p class="hint">Per bucare il poster e fare l'effetto finestra usa <b>+ Maschera</b> nel pannello Livelli.</p>`; }
 }
 $('#ePan').addEventListener('click', e => {
   const rm = e.target.closest('[data-rm]');
@@ -762,12 +789,15 @@ const num = (k, st = .01) => `<input type="number" step="${st}" data-k="${k}">`;
 function renderProps() {
   if (!cur) return; calcHidden();
   const rev = [...cur.layers].reverse();
-  const list = `<div class="sec"><h3>Livelli <span style="color:var(--mute);font-weight:600">(${cur.layers.length})</span></h3><div class="lay">${rev.map(l => `
-    <div class="li ${l.id === sel ? 'on' : ''} ${l.visible === false ? 'off' : ''}" data-l="${esc(l.id)}">
-      <div class="tb" style="${l.type !== 'text' ? `background-image:url('${blob(esc(l.assetId || (l.frames || l.cards)[0]))}')` : ''}">${l.type === 'text' ? 'T' : ''}</div><span>${esc(l.name)}</span>
+  const masks = new Set(cur.layers.filter(x => x.type === 'mask').map(x => x.id));
+  const row = (l, kid) => `
+    <div class="li ${l.id === sel ? 'on' : ''} ${l.visible === false ? 'off' : ''} ${l.type === 'mask' ? 'fold' : ''} ${kid ? 'kid' : ''}" data-l="${esc(l.id)}" draggable="true">
+      <div class="tb" style="${!['text', 'mask'].includes(l.type) ? `background-image:url('${blob(esc(l.assetId || (l.frames || l.cards)[0]))}')` : ''}">${l.type === 'text' ? 'T' : l.type === 'mask' ? ic('fold') : ''}</div><span>${esc(l.name)}</span>
       <button data-up="${esc(l.id)}" title="Porta avanti">↑</button><button data-dn="${esc(l.id)}" title="Porta indietro">↓</button>
       <button data-vis="${esc(l.id)}" title="Mostra/nascondi">${ic(l.visible === false ? 'eyo' : 'eye')}</button>
-      <button data-ldup="${esc(l.id)}" title="Duplica">${ic('dup')}</button><button data-lflip="${esc(l.id)}" title="Specchia">${ic('flip')}</button><button data-lctr="${esc(l.id)}" title="Centra sul poster">${ic('ctr')}</button><button data-ldel="${esc(l.id)}" title="Elimina">${ic('del')}</button></div>`).join('') || '<div class="empty">Carica dei PNG dal pannello Immagini o trascinali sulla scena.</div>'}</div></div>`;
+      <button data-ldup="${esc(l.id)}" title="Duplica">${ic('dup')}</button><button data-lflip="${esc(l.id)}" title="Specchia">${ic('flip')}</button><button data-lctr="${esc(l.id)}" title="Centra sul poster">${ic('ctr')}</button><button data-ldel="${esc(l.id)}" title="Elimina">${ic('del')}</button></div>`;
+  const tree = rev.filter(l => !(l.parent && masks.has(l.parent))).map(l => row(l) + (l.type === 'mask' ? (rev.filter(k => k.parent === l.id).map(k => row(k, 1)).join('') || '<div class="li kid empty" data-into="' + esc(l.id) + '">Trascina qui i livelli da mascherare</div>') : '')).join('');
+  const list = `<div class="sec"><h3>Livelli <span style="color:var(--mute);font-weight:600">(${cur.layers.length})</span><span class="sp"></span><button class="btn sm g" id="lMask" title="Nuova maschera">+ Maschera</button></h3><div class="lay" id="lay">${tree || '<div class="empty">Carica dei PNG dal pannello Immagini o trascinali sulla scena.</div>'}</div></div>`;
   const l = cur.layers.find(x => x.id === sel);
   let body;
   if (!l) body = `<div class="sec"><h3>Impostazioni scena</h3>
@@ -779,6 +809,14 @@ function renderProps() {
   else {
     const a = l.anim, T = l.text;
     body = `<div class="sec"><h3>Nome del livello</h3><input type="text" data-k="name"></div>
+    ${l.type === 'mask' ? `<div class="sec"><h3>${ic('fold')}Maschera</h3>
+      <div class="fl"><label>Forma</label><select data-k="shape">${opt({ rect: 'Rettangolo', ellipse: 'Ovale', png: 'Da PNG' }, l.shape || 'rect')}</select></div>
+      <div class="fl"><label>Larghezza</label><input type="number" step=".01" min=".02" data-k="w"></div>
+      <div class="fl"><label>Altezza</label><input type="number" step=".01" min=".02" data-k="h"></div>
+      ${(l.shape || 'rect') === 'rect' ? '<div class="fl"><label>Angoli arrotondati</label><input type="number" step=".01" min="0" data-k="r"></div>' : ''}
+      ${l.shape === 'png' ? `<label class="btn sm">${ic('up')}${l.maskName ? esc(l.maskName).slice(0, 20) : 'Carica PNG forma'}<input type="file" accept="image/png,image/webp" id="mPng" hidden></label><p class="hint" style="font-size:12px;color:var(--mute)">La parte <b>piena</b> del PNG \u00e8 la finestra.</p>` : ''}
+      <p class="hint" style="font-size:12px;color:var(--mute)">I livelli dentro la cartella si vedono solo attraverso la forma. Mettili con <b>Z negativa</b> per l'effetto finestra in parallasse, e uno sfondo che copra tutta la forma.</p>
+      <button class="btn sm ${clipOff ? 'p' : ''}" id="mClip">${clipOff ? 'Mostra ritaglio' : 'Mostra tutto (solo editor)'}</button></div>` : ''}
     ${T ? `<div class="sec"><h3>Testo</h3><textarea data-k="text.value"></textarea>
       <div class="fl" style="margin-top:8px"><label>Font</label><select data-k="text.font">${opt({ Fredoka: 'Fredoka', Manrope: 'Manrope', 'Playfair Display': 'Playfair', serif: 'Serif', monospace: 'Mono' }, T.font)}</select></div>
       <div class="fl"><label>Altezza</label><input type="number" step=".01" min=".02" data-k="text.size"></div>
@@ -837,15 +875,36 @@ $('#eProps').addEventListener('input', e => {
   if (k.startsWith('text.')) { clearTimeout(l._t); l._t = setTimeout(() => rebuildText(l), 150); }
   if (k === 'name' || k === 'visible') { const li = document.querySelector(`.li[data-l="${CSS.escape(l.id)}"]`); if (li) { li.querySelector('span').textContent = l.name; li.classList.toggle('off', l.visible === false); } if (k === 'visible') attach(); }
   if (k === 'scale.u') syncInputs();
+  if (l.type === 'mask' && ['w', 'h', 'r', 'shape'].includes(k)) { clearTimeout(l._t); l._t = setTimeout(() => rebuildMask(l), 120); if (k === 'shape') renderProps(); }
   if (k === 'seqStart') { if (v === 'still' && !l.seqStill) l.seqStill = 1; renderProps(); }
   if (k === 'seqStill') { const im = $('#stillPrev'), i = Math.min(l.frames.length, Math.max(1, v || 1)) - 1; if (im) im.src = blob(l.frames[i]); }
 
   dirty();
 });
+let dragL = null;
+$('#eProps').addEventListener('dragstart', e => { const r = e.target.closest('.li[data-l]'); if (r) { dragL = r.dataset.l; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragL); } });
+$('#eProps').addEventListener('dragover', e => { if (!dragL) return; const r = e.target.closest('.li[data-l],.li[data-into],#lay'); if (!r) return; e.preventDefault(); document.querySelectorAll('.drop').forEach(x => x.classList.remove('drop')); r.classList.add('drop'); });
+$('#eProps').addEventListener('drop', e => {
+  if (!dragL) return; e.preventDefault(); document.querySelectorAll('.drop').forEach(x => x.classList.remove('drop'));
+  const l = cur.layers.find(x => x.id === dragL); dragL = null; if (!l) return;
+  const r = e.target.closest('.li[data-l],.li[data-into]'), tgt = r && cur.layers.find(x => x.id === (r.dataset.l || r.dataset.into));
+  if (l.type === 'mask') { if (tgt && tgt !== l && tgt.type === 'mask') { cur.layers.splice(cur.layers.indexOf(l), 1); cur.layers.splice(cur.layers.indexOf(tgt) + 1, 0, l); } }
+  else if (!tgt) delete l.parent;
+  else if (tgt.type === 'mask') l.parent = tgt.id;
+  else if (tgt !== l) { if (tgt.parent) l.parent = tgt.parent; else delete l.parent; cur.layers.splice(cur.layers.indexOf(l), 1); cur.layers.splice(cur.layers.indexOf(tgt) + 1, 0, l); }
+  applyPlan(); renderProps(); dirty();
+});
+$('#eProps').addEventListener('dragend', () => { dragL = null; document.querySelectorAll('.drop').forEach(x => x.classList.remove('drop')); });
+$('#eProps').addEventListener('change', async e => {
+  if (e.target.id !== 'mPng' || !e.target.files[0]) return; const l = cur.layers.find(x => x.id === sel), f = e.target.files[0];
+  try { const up = await upload(f), d = await imgSize(up.url); l.maskAssetId = up.id; l.maskName = f.name; l.h = r3(l.w * d.h / d.w); rebuildMask(l); renderProps(); dirty(); } catch { toast('PNG non caricato'); }
+});
 $('#eProps').addEventListener('click', e => {
   const g = (a) => e.target.closest(`[data-${a}]`)?.dataset[a];
   let id;
   if (id = g('vis')) { e.stopPropagation(); const l = cur.layers.find(x => x.id === id); l.visible = l.visible === false; attach(); renderProps(); return dirty(); }
+  if (e.target.closest('#lMask')) return addMask();
+  if (e.target.closest('#mClip')) { clipOff = !clipOff; applyPlan(); return renderProps(); }
   if (id = g('up')) { e.stopPropagation(); return move(id, 1); }
   if (id = g('ldup')) { e.stopPropagation(); return dupLayer(id); }
   if (id = g('lflip')) { e.stopPropagation(); return flipLayer(id); }
@@ -928,6 +987,7 @@ async function buildZip(prog) {
   for (const [i, l] of cur.layers.entries()) {
     const c = JSON.parse(JSON.stringify(l)); delete c._t;
     if (l.type === 'image') { const it = cur.lib.find(a => a.id === l.assetId); c.file = await get(l.assetId, `layers/${String(i).padStart(2, '0')}-${l.id}.${ext(it?.name, 'png')}`); delete c.assetId; }
+    if (l.type === 'mask' && l.maskAssetId) { c.maskFile = await get(l.maskAssetId, `masks/${l.id}.png`); delete c.maskAssetId; }
     if (l.type === 'seq') { c.files = []; for (const [k, id] of l.frames.entries()) c.files.push(await get(id, `layers/${String(i).padStart(2, '0')}-${l.id}/f${String(k).padStart(3, '0')}.png`)); delete c.frames; }
     out.layers.push(c); tick();
   }

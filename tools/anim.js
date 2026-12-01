@@ -115,5 +115,27 @@ const ARANIM = (() => {
     }
     return c;
   }
-  return { apply, length, textCanvas, portalMask, seqInit, seqPlay, seqIndex, ENTER, LOOP, EASES };
+  // --- maschere (cartelle): forma + stencil. ref = indice maschera (1..)
+  function maskGeom(T, l) {
+    const w = l.w, h = l.h; let g;
+    if (l.shape === 'ellipse') { const s = new T.Shape(); s.absellipse(0, 0, w / 2, h / 2, 0, Math.PI * 2); g = new T.ShapeGeometry(s, 48); }
+    else if (l.shape === 'png') g = new T.PlaneGeometry(w, h);
+    else { const r = Math.min(l.r || 0, w / 2, h / 2), x = -w / 2, y = -h / 2, s = new T.Shape();
+      s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); g = new T.ShapeGeometry(s, 12); }
+    g.translate(0, h / 2, 0); return g;
+  }
+  function stencil(T, m, mode, ref) {
+    m.stencilWrite = mode !== 'none'; m.stencilRef = ref || 0; m.stencilFuncMask = 0xff; m.stencilWriteMask = 0xff;
+    m.stencilFunc = mode === 'write' ? T.AlwaysStencilFunc : T.EqualStencilFunc;
+    m.stencilZPass = mode === 'write' ? T.ReplaceStencilOp : T.KeepStencilOp; m.stencilFail = m.stencilZFail = T.KeepStencilOp;
+    m.needsUpdate = true;
+  }
+  // ordine di disegno: maschere -> contenuto mascherato -> poster/occlusore (0) -> livelli normali
+  function maskPlan(layers) {
+    const masks = layers.filter(l => l.type === 'mask'), ref = {}; masks.forEach((m, i) => ref[m.id] = i + 1);
+    return layers.map((l, i) => l.type === 'mask' ? { mode: 'write', ref: ref[l.id], order: -2000 + i }
+      : l.parent && ref[l.parent] ? { mode: 'test', ref: ref[l.parent], order: -1000 + i } : { mode: 'none', ref: 0, order: i + 1 });
+  }
+  return { apply, length, textCanvas, portalMask, maskGeom, stencil, maskPlan, seqInit, seqPlay, seqIndex, ENTER, LOOP, EASES };
 })();
