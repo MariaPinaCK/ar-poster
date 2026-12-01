@@ -1,0 +1,491 @@
+{
+ "id": "w5t2hcw9ima950x2qcej",
+ "name": "ZELDA",
+ "desc": "",
+ "replay": true,
+ "target": {
+  "w": 1169,
+  "h": 1913,
+  "file": "target.png"
+ },
+ "mind": "target.mind",
+ "layers": [
+  {
+   "anim": {
+    "amp": 1,
+    "delay": 0,
+    "dur": 1,
+    "ease": "back",
+    "enter": "none",
+    "loop": "none",
+    "speed": 1
+   },
+   "h": 4,
+   "id": "mz3rdm0x",
+   "name": "Maschera 1",
+   "opacity": 1,
+   "pos": [
+    0,
+    -2.742,
+    0.001
+   ],
+   "r": 0.03,
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1.369,
+    1
+   ],
+   "shape": "rect",
+   "type": "mask",
+   "visible": true,
+   "w": 3.31
+  },
+  {
+   "anim": {
+    "amp": 1,
+    "delay": 0,
+    "dur": 1,
+    "ease": "back",
+    "enter": "rise",
+    "loop": "none",
+    "speed": 1
+   },
+   "h": 6.847,
+   "id": "rp4hldn2",
+   "look": false,
+   "name": "cielo",
+   "opacity": 1,
+   "parent": "mz3rdm0x",
+   "pos": [
+    0.03,
+    -10.75,
+    -2.338
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    2.66,
+    2.66,
+    2.66
+   ],
+   "type": "image",
+   "visible": true,
+   "w": 7.914,
+   "_a": 5308,
+   "file": "layers/01-rp4hldn2.png"
+  },
+  {
+   "id": "13hauuy5",
+   "type": "image",
+   "name": "cielo3",
+   "w": 1.979,
+   "h": 0.931,
+   "pos": [
+    -0.177,
+    0.792,
+    -1.171
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    3.79,
+    3.79,
+    3.79
+   ],
+   "opacity": 1,
+   "visible": true,
+   "look": false,
+   "anim": {
+    "enter": "rise",
+    "dur": 1,
+    "delay": 1.8,
+    "ease": "back",
+    "loop": "none",
+    "speed": 1,
+    "amp": 1
+   },
+   "parent": "mz3rdm0x",
+   "_a": 5521,
+   "file": "layers/02-13hauuy5.png"
+  },
+  {
+   "id": "hbjpqr0d",
+   "type": "image",
+   "name": "cielo2",
+   "w": 2.837,
+   "h": 1.571,
+   "pos": [
+    -0.768,
+    -3.642,
+    -1.446
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    3.09,
+    3.09,
+    3.09
+   ],
+   "opacity": 1,
+   "visible": true,
+   "look": false,
+   "anim": {
+    "enter": "rise",
+    "dur": 1,
+    "delay": 1.65,
+    "ease": "back",
+    "loop": "none",
+    "speed": 1,
+    "amp": 1
+   },
+   "parent": "mz3rdm0x",
+   "_a": 5087,
+   "file": "layers/03-hbjpqr0d.png"
+  },
+  {
+   "id": "gbqqerzx",
+   "type": "image",
+   "name": "nuvole2",
+   "w": 2.546,
+   "h": 1.247,
+   "pos": [
+    -0.339,
+    -1.286,
+    -0.846
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    2.74,
+    2.74,
+    2.74
+   ],
+   "opacity": 1,
+   "visible": true,
+   "look": false,
+   "anim": {
+    "enter": "rise",
+    "dur": 1,
+    "delay": 1.5,
+    "ease": "back",
+    "loop": "none",
+    "speed": 1,
+    "amp": 1
+   },
+   "parent": "mz3rdm0x",
+   "_a": 4368,
+   "file": "layers/04-gbqqerzx.png"
+  },
+  {
+   "id": "28iemx70",
+   "type": "image",
+   "name": "rocce1",
+   "w": 0.212,
+   "h": 0.12,
+   "pos": [
+    -0.81,
+    0.164,
+    -0.473
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    2.57,
+    2.57,
+    2.57
+   ],
+   "opacity": 1,
+   "visible": true,
+   "look": false,
+   "anim": {
+    "enter": "rise",
+    "dur": 1,
+    "delay": 1.2,
+    "ease": "back",
+    "loop": "none",
+    "speed": 1,
+    "amp": 1
+   },
+   "parent": "mz3rdm0x",
+   "_a": 2920,
+   "file": "layers/05-28iemx70.png"
+  },
+  {
+   "id": "xt23u7w4",
+   "type": "image",
+   "name": "rocce2",
+   "w": 1.138,
+   "h": 0.643,
+   "pos": [
+    -0.364,
+    -0.924,
+    -0.406
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1.87,
+    1.87,
+    1.87
+   ],
+   "opacity": 1,
+   "visible": true,
+   "look": false,
+   "anim": {
+    "enter": "rise",
+    "dur": 1,
+    "delay": 1.05,
+    "ease": "back",
+    "loop": "none",
+    "speed": 1,
+    "amp": 1
+   },
+   "parent": "mz3rdm0x",
+   "_a": 2744,
+   "file": "layers/06-xt23u7w4.png"
+  },
+  {
+   "id": "laqa6zxm",
+   "type": "image",
+   "name": "nuvole3",
+   "w": 2.475,
+   "h": 1.162,
+   "pos": [
+    0.098,
+    -3.157,
+    -0.24
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    3.09,
+    3.09,
+    3.09
+   ],
+   "opacity": 1,
+   "visible": true,
+   "look": false,
+   "anim": {
+    "enter": "rise",
+    "dur": 1,
+    "delay": 1.35,
+    "ease": "back",
+    "loop": "none",
+    "speed": 1,
+    "amp": 1
+   },
+   "parent": "mz3rdm0x",
+   "_a": 3623,
+   "file": "layers/07-laqa6zxm.png"
+  },
+  {
+   "anim": {
+    "amp": 1,
+    "delay": 0.3,
+    "dur": 1,
+    "ease": "back",
+    "enter": "rise",
+    "loop": "none",
+    "speed": 1
+   },
+   "h": 5.456,
+   "id": "wdpcnz4f",
+   "look": false,
+   "name": "cornice",
+   "opacity": 1,
+   "pos": [
+    0.017,
+    -2.735,
+    0.002
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "type": "image",
+   "visible": true,
+   "w": 3.375,
+   "file": "layers/08-wdpcnz4f.png"
+  },
+  {
+   "anim": {
+    "amp": 1,
+    "delay": 0.45,
+    "dur": 1,
+    "ease": "back",
+    "enter": "rise",
+    "loop": "none",
+    "speed": 1
+   },
+   "h": 2.473,
+   "id": "skuxuc10",
+   "look": false,
+   "name": "rocce3-min",
+   "opacity": 1,
+   "pos": [
+    1.592,
+    -0.663,
+    -0.025
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "type": "image",
+   "visible": true,
+   "w": 3.938,
+   "parent": "mz3rdm0x",
+   "file": "layers/09-skuxuc10.png"
+  },
+  {
+   "id": "pe5ldq7u",
+   "type": "image",
+   "name": "titolo",
+   "w": 0.987,
+   "h": 0.791,
+   "pos": [
+    0,
+    -2.354,
+    0.149
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    2.66,
+    2.66,
+    2.66
+   ],
+   "opacity": 1,
+   "visible": true,
+   "look": false,
+   "anim": {
+    "enter": "rise",
+    "dur": 1,
+    "delay": 0.6,
+    "ease": "back",
+    "loop": "none",
+    "speed": 1,
+    "amp": 1
+   },
+   "_a": 1544,
+   "file": "layers/10-pe5ldq7u.png"
+  },
+  {
+   "id": "1s00vx05",
+   "type": "image",
+   "name": "uccell",
+   "w": 1.335,
+   "h": 0.411,
+   "pos": [
+    -0.034,
+    -2.254,
+    0.286
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    3.18,
+    3.18,
+    3.18
+   ],
+   "opacity": 1,
+   "visible": true,
+   "look": false,
+   "anim": {
+    "enter": "rise",
+    "dur": 1,
+    "delay": 0.75,
+    "ease": "back",
+    "loop": "none",
+    "speed": 1,
+    "amp": 1
+   },
+   "_a": 1872,
+   "file": "layers/11-1s00vx05.png"
+  },
+  {
+   "id": "w1da9nza",
+   "type": "image",
+   "name": "dettagli2",
+   "w": 1.536,
+   "h": 1.334,
+   "pos": [
+    -0.102,
+    -0.857,
+    0.21
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    3,
+    3,
+    3
+   ],
+   "opacity": 1,
+   "visible": true,
+   "look": false,
+   "anim": {
+    "enter": "rise",
+    "dur": 1,
+    "delay": 0.9,
+    "ease": "back",
+    "loop": "none",
+    "speed": 1,
+    "amp": 1
+   },
+   "_a": 2353,
+   "file": "layers/12-w1da9nza.png"
+  }
+ ],
+ "audio": null,
+ "targetScale": 3.33,
+ "hint": "",
+ "actions": []
+}

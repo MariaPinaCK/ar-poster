@@ -116,6 +116,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .tgl::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
 .tgl:checked{background:var(--acc)}.tgl:checked::after{left:16px}
 .empty{color:var(--mute);font-size:13px;padding:6px 0}
+.sl{display:flex;gap:6px;align-items:center}.sl input[type=number]{width:62px;flex:none}
 .ac{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;display:grid;gap:6px;background:#fbfcfd}
 .ac>label{font-size:11px;font-weight:800;color:var(--mute);text-transform:none;margin-top:2px}
 .ach{display:flex;align-items:center;justify-content:space-between}.ach button{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;color:var(--mute)}.ach button:hover{background:#fdecec;color:var(--red)}
@@ -816,6 +817,7 @@ function toast(t) { const el = $('#eToast'); el.textContent = t; el.classList.re
 
 /* ---------- PANNELLO PROPRIETÀ ---------- */
 const opt = (o, v) => Object.entries(o).map(([k, n]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${n}</option>`).join('');
+const sld = (k, mn, mx, st = .01) => `<div class="sl"><input type="range" min="${mn}" max="${mx}" step="${st}" data-k="${k}"><input type="number" min="${mn}" step="${st}" data-k="${k}"></div>`;
 const num = (k, st = .01) => `<input type="number" step="${st}" data-k="${k}">`;
 function renderProps() {
   if (!cur) return; calcHidden();
@@ -845,9 +847,9 @@ function renderProps() {
     body = `<div class="sec"><h3>Nome del livello</h3><input type="text" data-k="name"></div>
     ${l.type === 'mask' ? `<div class="sec"><h3>${ic('fold')}Maschera</h3>
       <div class="fl"><label>Forma</label><select data-k="shape">${opt({ rect: 'Rettangolo', ellipse: 'Ovale', png: 'Da PNG' }, l.shape || 'rect')}</select></div>
-      <div class="fl"><label>Larghezza</label><input type="number" step=".01" min=".02" data-k="w"></div>
-      <div class="fl"><label>Altezza</label><input type="number" step=".01" min=".02" data-k="h"></div>
-      ${(l.shape || 'rect') === 'rect' ? '<div class="fl"><label>Angoli arrotondati</label><input type="number" step=".01" min="0" data-k="r"></div>' : ''}
+      <div class="fl"><label>Larghezza</label>${sld('w', .02, 4)}</div>
+      <div class="fl"><label>Altezza</label>${sld('h', .02, 4)}</div>
+      ${(l.shape || 'rect') === 'rect' ? `<div class="fl"><label>Angoli arrotondati</label>${sld('r', 0, .5, .005)}</div>` : ''}
       ${l.shape === 'png' ? `<label class="btn sm">${ic('up')}${l.maskName ? esc(l.maskName).slice(0, 20) : 'Carica PNG forma'}<input type="file" accept="image/png,image/webp" id="mPng" hidden></label><p class="hint" style="font-size:12px;color:var(--mute)">La parte <b>piena</b> del PNG \u00e8 la finestra.</p>` : ''}
       <p class="hint" style="font-size:12px;color:var(--mute)">I livelli dentro la cartella si vedono solo attraverso la forma. Mettili con <b>Z negativa</b> per l'effetto finestra in parallasse, e uno sfondo che copra tutta la forma.</p>
       <button class="btn sm ${clipOff ? 'p' : ''}" id="mClip">${clipOff ? 'Mostra ritaglio' : 'Mostra tutto (solo editor)'}</button></div>` : ''}
@@ -869,7 +871,7 @@ function renderProps() {
       <div class="row"><label>Posizione</label>${num('pos.0')}${num('pos.1')}${num('pos.2')}</div>
       <div class="row"><label>Rotazione °</label>${num('rot.0', 1)}${num('rot.1', 1)}${num('rot.2', 1)}</div>
       <div class="row"><label>Scala</label>${num('scale.0')}${num('scale.1')}${num('scale.2')}</div>
-      <div class="fl"><label>Scala uniforme</label><input type="number" step=".05" data-k="scale.u"></div>
+      <div class="fl"><label>Scala uniforme</label>${sld('scale.u', .05, 5, .01)}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-pre="flat">Sdraiato sul poster</button><button class="btn sm" data-pre="stand">In piedi (pop-up)</button></div></div>
     <div class="sec"><h3>Impostazioni rapide</h3>
       <div class="sw">Visibile<input type="checkbox" class="tgl" data-k="visible"></div>
@@ -909,6 +911,7 @@ $('#eProps').addEventListener('input', e => {
   if (k.startsWith('text.')) { clearTimeout(l._t); l._t = setTimeout(() => rebuildText(l), 150); }
   if (k === 'name' || k === 'visible') { const li = document.querySelector(`.li[data-l="${CSS.escape(l.id)}"]`); if (li) { li.querySelector('span').textContent = l.name; li.classList.toggle('off', l.visible === false); } if (k === 'visible') attach(); }
   if (k === 'scale.u') syncInputs();
+  el.closest('.sl')?.querySelectorAll('input').forEach(x => { if (x !== el) x.value = el.value; });
   if (/^(pos|rot|scale)/.test(k) && !tc.dragging) { clearTimeout(l._a); l._a = setTimeout(attach, 200); }
   if (l.type === 'mask' && ['w', 'h', 'r', 'shape'].includes(k)) { clearTimeout(l._t); l._t = setTimeout(() => rebuildMask(l), 120); if (k === 'shape') renderProps(); }
   if (k === 'seqStart') { if (v === 'still' && !l.seqStill) l.seqStill = 1; renderProps(); }
