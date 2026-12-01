@@ -251,9 +251,10 @@ async function startAR() {
   // coordinate del progetto (larghezza poster = 1) -> coordinate del target 8th Wall (altezza area tracciata = 1)
   const cr = tj.properties, W = P.target.w, H = P.target.h, s = cr.originalWidth / cr.height;
   const ux = (cr.left + cr.width / 2 - cr.originalWidth / 2) / W, uy = -(cr.top + cr.height / 2 - cr.originalHeight / 2) / W;
-  inner.scale.setScalar(s); inner.position.set(-ux * s, -uy * s, 0);
+  const ks = s / (P.targetScale || 1); // dimensione target scelta nell'editor: i livelli si adattano al poster vero
+  inner.scale.setScalar(ks); inner.position.set(-ux * s, -uy * s, 0);
   { // occlusore: il poster vero copre ci\u00f2 che sta dietro; con la finestra solo il buco lascia vedere l'interno
-    const hU = H / W, om = { colorWrite: false, transparent: true }; // trasparente: cos\u00ec rispetta renderOrder (dopo il contenuto mascherato)
+    const hU = H / W, om = { colorWrite: false, transparent: true }, TK = P.targetScale || 1; // trasparente: cos\u00ec rispetta renderOrder (dopo il contenuto mascherato)
     if (P.portal?.on) {
       let img = null; if (P.portal.mode === 'mask' && P.portal.maskFile) { img = new Image(); img.src = P.portal.maskFile; await img.decode().catch(() => { img = null; }); }
       const tx = new THREE.CanvasTexture(ARANIM.portalMask(P.portal, hU, img));
@@ -261,7 +262,7 @@ async function startAR() {
       const big = new THREE.Shape([new THREE.Vector2(-20, -20), new THREE.Vector2(20, -20), new THREE.Vector2(20, 20), new THREE.Vector2(-20, 20)]);
       big.holes.push(new THREE.Path([new THREE.Vector2(-.5, -hU / 2), new THREE.Vector2(-.5, hU / 2), new THREE.Vector2(.5, hU / 2), new THREE.Vector2(.5, -hU / 2)]));
       const ring = new THREE.Mesh(new THREE.ShapeGeometry(big), new THREE.MeshBasicMaterial(om)); ring.position.z = -.002; ring.renderOrder = -1; inner.add(ring);
-    } else { const occ = new THREE.Mesh(new THREE.PlaneGeometry(1, hU), new THREE.MeshBasicMaterial(om)); occ.position.z = -.002; occ.renderOrder = -1; inner.add(occ); }
+    } else { const occ = new THREE.Mesh(new THREE.PlaneGeometry(TK, hU * TK), new THREE.MeshBasicMaterial(om)); occ.position.z = -.002; occ.renderOrder = -1; inner.add(occ); }
   }
   await Promise.all(P.layers.filter(l => l.type === 'text').map(l => document.fonts.load(`700 40px ${l.text.font || 'Fredoka'}`).catch(() => {})));
   const loader = new THREE.TextureLoader();
