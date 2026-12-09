@@ -219,7 +219,7 @@ document.title = P.name;
 $('#sImg').src = $('#scImg').src = P.target.file; $('#sName').textContent = P.name; $('#sDesc').textContent = P.desc || '';
 document.documentElement.style.setProperty('--ar', `${P.target.w}/${P.target.h}`);
 
-let mt, R, scene, camera, anchor, objs = [], t0 = null, found = false, seen = false, audioEl = null, actx = null, adest = null;
+let R, scene, camera, anchor = null, audioEl = null, actx = null, adest = null;
 let comp = null, cg = null, recState = null, snap = false, lastBlob = null;
 
 $('#sGo').onclick = async () => {
@@ -238,35 +238,31 @@ function loadXR() {
     s.onerror = () => ko(new Error('motore AR non scaricato')); document.head.append(s);
   });
 }
-const root = new THREE.Group(), inner = new THREE.Group(); root.add(inner); root.visible = false;
 function sizeCanvas() { // stessa proporzione della fotocamera (3:4): niente zoom forzato, si vede tutto il poster
   const c = $('#ar'), k = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = Math.min(innerHeight, w * 4 / 3);
   CSSW = w + 'px'; CSSH = h + 'px'; c.style.width = CSSW; c.style.height = CSSH; c.width = Math.round(w * k); c.height = Math.round(h * k); }
 let CSSW = '', CSSH = '';
 function keepCss() { const c = $('#ar'); if (c.style.width !== CSSW || c.style.height !== CSSH) { c.style.width = CSSW; c.style.height = CSSH; } } // il motore imposta la misura CSS = pixel reali (zoom x2 sui telefoni): la riportiamo allo schermo
-async function startAR() {
-  $('#lTx').textContent = 'Carico il motore AR…';
-  window.THREE = Object.assign({}, THREE);
-  const tj = await fetch('image-targets/target.json', { cache: 'no-cache' }).then(r => r.json());
+
+// ogni target del progetto e' una scena con i suoi livelli e azioni (progetti vecchi = una scena)
+const SCN = (P.scenes && P.scenes.length ? P.scenes : [{ name: 'target', target: P.target, layers: P.layers, actions: P.actions, hint: P.hint, targetScale: P.targetScale, portal: P.portal }])
+  .map((s, i) => ({ S: s, key: P.scenes && P.scenes.length ? 't' + i : 'target', root: new THREE.Group(), inner: new THREE.Group(), objs: [], t0: null, found: false, seen: false,
+    HID: new Set((s.actions || []).filter(a => a.do === 'show' && a.when !== 'start').map(a => a.target).filter(Boolean)) }));
+SCN.forEach(c => { c.root.add(c.inner); c.root.visible = false; });
+
+async function buildScene(c) {
+  const S = c.S, inner = c.inner, objs = c.objs;
+  const tj = await fetch(`image-targets/${c.key}.json`, { cache: 'no-cache' }).then(r => r.json());
+  c.tj = tj;
   // coordinate del progetto (larghezza poster = 1) -> coordinate del target 8th Wall (altezza area tracciata = 1)
-  const cr = tj.properties, W = P.target.w, H = P.target.h, s = cr.originalWidth / cr.height;
+  const cr = tj.properties, W = S.target.w, H = S.target.h, s = cr.originalWidth / cr.height;
   const ux = (cr.left + cr.width / 2 - cr.originalWidth / 2) / W, uy = -(cr.top + cr.height / 2 - cr.originalHeight / 2) / W;
-  const ks = s / (P.targetScale || 1); // dimensione target scelta nell'editor: i livelli si adattano al poster vero
-  inner.scale.setScalar(ks); inner.position.set(-ux * s, -uy * s, 0);
-  { // occlusore: il poster vero copre ci\u00f2 che sta dietro; con la finestra solo il buco lascia vedere l'interno
-    const hU = H / W, om = { colorWrite: false, transparent: true }, TK = P.targetScale || 1; // trasparente: cos\u00ec rispetta renderOrder (dopo il contenuto mascherato)
-    if (P.portal?.on) {
-      let img = null; if (P.portal.mode === 'mask' && P.portal.maskFile) { img = new Image(); img.src = P.portal.maskFile; await img.decode().catch(() => { img = null; }); }
-      const tx = new THREE.CanvasTexture(ARANIM.portalMask(P.portal, hU, img));
-      const occ = new THREE.Mesh(new THREE.PlaneGeometry(1, hU), new THREE.MeshBasicMaterial({ colorWrite: false, alphaMap: tx, transparent: true, alphaTest: .5 })); occ.position.z = -.002; occ.renderOrder = -1; inner.add(occ);
-      const big = new THREE.Shape([new THREE.Vector2(-20, -20), new THREE.Vector2(20, -20), new THREE.Vector2(20, 20), new THREE.Vector2(-20, 20)]);
-      big.holes.push(new THREE.Path([new THREE.Vector2(-.5, -hU / 2), new THREE.Vector2(-.5, hU / 2), new THREE.Vector2(.5, hU / 2), new THREE.Vector2(.5, -hU / 2)]));
-      const ring = new THREE.Mesh(new THREE.ShapeGeometry(big), new THREE.MeshBasicMaterial(om)); ring.position.z = -.002; ring.renderOrder = -1; inner.add(ring);
-    } else { const occ = new THREE.Mesh(new THREE.PlaneGeometry(TK, hU * TK), new THREE.MeshBasicMaterial(om)); occ.position.z = -.002; occ.renderOrder = -1; inner.add(occ); }
-  }
-  await Promise.all(P.layers.filter(l => l.type === 'text').map(l => document.fonts.load(`700 40px ${l.text.font || 'Fredoka'}`).catch(() => {})));
+  inner.scale.setScalar(s / (S.targetScale || 1)); inner.position.set(-ux * s, -uy * s, 0);
+  { const hU = H / W, TK = S.targetScale || 1; const occ = new THREE.Mesh(new THREE.PlaneGeometry(TK, hU * TK), new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true })); occ.position.z = -.002; occ.renderOrder = -1; inner.add(occ); }
+  const L = S.layers || [];
+  await Promise.all(L.filter(l => l.type === 'text').map(l => document.fonts.load(`700 40px ${l.text.font || 'Fredoka'}`).catch(() => {})));
   const loader = new THREE.TextureLoader();
-  await Promise.all(P.layers.map((l, i) => new Promise(ok => {
+  await Promise.all(L.map((l, i) => new Promise(ok => {
     const make = tex => {
       tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
       const g = new THREE.PlaneGeometry(l.w, l.h); g.translate(0, l.h / 2, 0);
@@ -276,61 +272,72 @@ async function startAR() {
     if (l.type === 'mask') { const mat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide, transparent: true });
       const fin = () => { const m = new THREE.Mesh(ARANIM.maskGeom(THREE, l), mat); m.visible = l.visible !== false; inner.add(m); objs.push({ l, m, mat }); ok(); };
       if (l.shape === 'png' && l.maskFile) loader.load(l.maskFile, t => { mat.alphaMap = t; mat.alphaTest = .5; fin(); }, undefined, fin); else fin(); return; }
-    if (l.type === 'text') { const c = ARANIM.textCanvas(l); l.w = l.text.size * c.width / c.height; l.h = l.text.size; make(new THREE.CanvasTexture(c)); }
-    else if (l.type === 'seq') { const c = document.createElement('canvas'); let n = 0; const imgs = l.files.map(f => { const i = new Image(); i.onload = i.onerror = () => { if (++n === imgs.length) { const ok = imgs.filter(x => x.naturalWidth); c.width = Math.max(2, ...ok.map(x => x.naturalWidth)); c.height = Math.max(2, ...ok.map(x => x.naturalHeight)); const f0 = imgs[0].naturalWidth || c.width, px = l.px || (Math.abs(l.h / l.w - c.height / c.width) < .01 ? c.width : f0), nw = l.w * c.width / px, nh = nw * c.height / c.width; l.pos[1] -= (nh - l.h) / 2 * Math.abs(l.scale[1]); l.w = nw; l.h = nh; const tx = new THREE.CanvasTexture(c); tx._seq = { c, g: c.getContext('2d'), imgs, last: -1 }; make(tx); } }; i.src = f; return i; }); }
+    if (l.type === 'text') { const cv = ARANIM.textCanvas(l); l.w = l.text.size * cv.width / cv.height; l.h = l.text.size; make(new THREE.CanvasTexture(cv)); }
+    else if (l.type === 'seq') { const cv = document.createElement('canvas'); let n = 0; const imgs = l.files.map(f => { const im = new Image(); im.onload = im.onerror = () => { if (++n === imgs.length) { const okk = imgs.filter(x => x.naturalWidth); cv.width = Math.max(2, ...okk.map(x => x.naturalWidth)); cv.height = Math.max(2, ...okk.map(x => x.naturalHeight)); const f0 = imgs[0].naturalWidth || cv.width, px = l.px || (Math.abs(l.h / l.w - cv.height / cv.width) < .01 ? cv.width : f0), nw = l.w * cv.width / px, nh = nw * cv.height / cv.width; l.pos[1] -= (nh - l.h) / 2 * Math.abs(l.scale[1]); l.w = nw; l.h = nh; const tx = new THREE.CanvasTexture(cv); tx._seq = { c: cv, g: cv.getContext('2d'), imgs, last: -1 }; make(tx); } }; im.src = f; return im; }); }
     else loader.load(l.file, make, undefined, () => ok());
   })));
-  { const plan = ARANIM.maskPlan(P.layers); objs.forEach(o => { const p = plan[P.layers.indexOf(o.l)]; o.m.renderOrder = p.order; ARANIM.stencil(THREE, o.mat, p.mode, p.ref); }); }
+  { const plan = ARANIM.maskPlan(L); objs.forEach(o => { const p = plan[L.indexOf(o.l)]; o.m.renderOrder = p.order; ARANIM.stencil(THREE, o.mat, p.mode, p.ref); }); }
   objs.sort((x, y) => x.m.renderOrder - y.m.renderOrder);
+}
+function anyFound() { return SCN.some(c => c.found); }
+function showHint() { const c = SCN.find(x => x.found && x.S.hint); if (c) { $('#hint').textContent = c.S.hint; $('#hint').classList.remove('hide'); } else $('#hint').classList.add('hide'); }
+
+async function startAR() {
+  $('#lTx').textContent = 'Carico il motore AR…';
+  window.THREE = Object.assign({}, THREE);
+  await Promise.all(SCN.map(buildScene));
   await loadXR();
   if (XR8.loadChunk) await XR8.loadChunk('slam').catch(() => {});
-  const onFound = () => { found = true; $('#scan').classList.add('hide'); if (P.hint) { $('#hint').textContent = P.hint; $('#hint').classList.remove('hide'); } if (!seen || P.replay !== false) { t0 = performance.now(); objs.forEach(o => { o.ts = t0; o.shown = !HID.has(o.l.id); o.fix = -1; if (o.l.type === 'seq') Object.assign(o, ARANIM.seqInit(o.l)); }); (P.actions || []).forEach(x => x._f = 0); (P.actions || []).filter(x => x.when === 'start').forEach(run); } seen = true; if (audioEl) { if (actx?.state === 'suspended') actx.resume(); if (P.replay !== false) audioEl.currentTime = 0; audioEl.play().catch(() => {}); } };
-  const onLost = () => { found = false; root.visible = false; $('#scan').classList.remove('hide'); $('#hint').classList.add('hide'); if (audioEl && P.replay !== false) audioEl.pause(); };
-  const place = d => { root.position.copy(d.position); root.quaternion.copy(d.rotation); root.scale.setScalar(d.scale); root.visible = true; };
-  XR8.XrController.configure({ imageTargetData: [tj], disableWorldTracking: true });
+  const byName = n => SCN.find(c => c.key === n) || (SCN.length === 1 ? SCN[0] : null);
+  const onFound = c => { c.found = true; $('#scan').classList.add('hide'); showHint();
+    if (!c.seen || P.replay !== false) { c.t0 = performance.now(); c.objs.forEach(o => { o.ts = c.t0; o.shown = !c.HID.has(o.l.id); o.fix = -1; if (o.l.type === 'seq') Object.assign(o, ARANIM.seqInit(o.l)); }); (c.S.actions || []).forEach(x => x._f = 0); (c.S.actions || []).filter(x => x.when === 'start').forEach(a => run(a, c)); }
+    c.seen = true; if (audioEl) { if (actx?.state === 'suspended') actx.resume(); if (P.replay !== false && !audioEl._on) audioEl.currentTime = 0; audioEl._on = 1; audioEl.play().catch(() => {}); } };
+  const onLost = c => { c.found = false; c.root.visible = false; showHint(); if (!anyFound()) { $('#scan').classList.remove('hide'); if (audioEl && P.replay !== false) { audioEl.pause(); audioEl._on = 0; } } };
+  const place = (c, d) => { c.root.position.copy(d.position); c.root.quaternion.copy(d.rotation); c.root.scale.setScalar(d.scale); c.root.visible = true; };
+  XR8.XrController.configure({ imageTargetData: SCN.map(c => c.tj), disableWorldTracking: true });
   XR8.addCameraPipelineModules([
     XR8.GlTextureRenderer.pipelineModule(), XR8.Threejs.pipelineModule(), XR8.XrController.pipelineModule(),
     { name: 'posterar',
-      onStart: () => { ({ scene, camera, renderer: R } = XR8.Threejs.xrScene()); R.outputColorSpace = THREE.SRGBColorSpace; scene.add(root); camera.position.set(0, 0, 0); XR8.XrController.updateCameraProjectionMatrix({ origin: camera.position, facing: camera.quaternion }); anchor = root; $('#load').classList.add('hide'); $('#scan').classList.remove('hide'); $('#ui').classList.remove('hide'); },
+      onStart: () => { ({ scene, camera, renderer: R } = XR8.Threejs.xrScene()); R.outputColorSpace = THREE.SRGBColorSpace; SCN.forEach(c => scene.add(c.root)); camera.position.set(0, 0, 0); XR8.XrController.updateCameraProjectionMatrix({ origin: camera.position, facing: camera.quaternion }); anchor = true; $('#load').classList.add('hide'); $('#scan').classList.remove('hide'); $('#ui').classList.remove('hide'); },
       onUpdate: () => { keepCss(); R && R.clearStencil(); frame(); },
       onRender: () => post(),
       onCameraStatusChange: ({ status }) => { if (status === 'failed') fail('Non riesco ad aprire la fotocamera: controlla i permessi del browser e ricarica la pagina.'); },
       onException: e => console.error(e),
       listeners: [
-        { event: 'reality.imagefound', process: ({ detail }) => { place(detail); onFound(); } },
-        { event: 'reality.imageupdated', process: ({ detail }) => place(detail) },
-        { event: 'reality.imagelost', process: () => onLost() } ] } ]);
+        { event: 'reality.imagefound', process: ({ detail }) => { const c = byName(detail.name); if (c) { place(c, detail); onFound(c); } } },
+        { event: 'reality.imageupdated', process: ({ detail }) => { const c = byName(detail.name); if (c) place(c, detail); } },
+        { event: 'reality.imagelost', process: ({ detail }) => { const c = byName(detail.name); if (c) onLost(c); } } ] } ]);
   sizeCanvas(); addEventListener('resize', sizeCanvas);
   XR8.run({ canvas: $('#ar'), allowedDevices: XR8.XrConfig.device().ANY, glContextConfig: { stencil: true } });
 }
 
 function frame() {
-  const t = t0 == null ? 0 : (performance.now() - t0) / 1000;
-  const now = performance.now();
-  for (const o of objs) { const lt = t0 == null ? 0 : (now - (o.ts ?? t0)) / 1000; if (o.l.type === 'seq') seq(o.l, o.mat.map, lt, o); ARANIM.apply(o.l, o.m, o.mat, lt); if (HID.has(o.l.id) && !o.shown) o.mat.visible = false; if (o.l.look) o.m.lookAt(camera.getWorldPosition(new THREE.Vector3())); }
-  if (found && t0 != null) { const T = (now - t0) / 1000; for (const x of P.actions || []) if (x.when === 'after' && !x._f && T >= (+x.sec || 0)) { x._f = 1; run(x); } }
+  const now = performance.now(), cam = camera.getWorldPosition(new THREE.Vector3());
+  for (const c of SCN) {
+    for (const o of c.objs) { const lt = c.t0 == null ? 0 : (now - (o.ts ?? c.t0)) / 1000; if (o.l.type === 'seq') seq(o.l, o.mat.map, lt, o); ARANIM.apply(o.l, o.m, o.mat, lt); if (c.HID.has(o.l.id) && !o.shown) o.mat.visible = false; if (o.l.look) o.m.lookAt(cam); }
+    if (c.found && c.t0 != null) { const T = (now - c.t0) / 1000; for (const x of c.S.actions || []) if (x.when === 'after' && !x._f && T >= (+x.sec || 0)) { x._f = 1; run(x, c); } }
+  }
 }
 function post() {
   if (recState || snap) composite();
   if (snap) { snap = false; comp.toBlob(b => showRes(b, 'image'), 'image/jpeg', .92); }
 }
-
 function seq(l, tex, t, o) {
   const S = tex._seq, i = ARANIM.seqIndex(l, o.mode ? o : null, t - (+l.anim?.delay || 0), performance.now()), im = S.imgs[i];
   if (!im || i === S.last || !im.naturalWidth) return; S.g.clearRect(0, 0, S.c.width, S.c.height); S.g.drawImage(im, (S.c.width - im.naturalWidth) / 2, (S.c.height - im.naturalHeight) / 2); tex.needsUpdate = true; S.last = i;
 }
 /* --- tocchi --- */
 const ray = new THREE.Raycaster();
-const HID = new Set((P.actions || []).filter(a => a.do === 'show' && a.when !== 'start').map(a => a.target).filter(Boolean));
 $('#ar').addEventListener('click', e => {
-  if (!found || !anchor) return;
+  if (!anchor || !anyFound()) return;
   const b = $('#ar').getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1), camera);
-  const A = P.actions || [], hits = ray.intersectObjects(objs.filter(o => o.mat.visible).map(o => o.m), false).sort((a, b) => b.object.renderOrder - a.object.renderOrder);
-  for (const h of hits) { const o = objs.find(x => x.m === h.object), m = A.filter(a => a.when === 'tapLayer' && a.src === o.l.id); if (m.length) return m.forEach(run); }
-  A.filter(a => a.when === 'tapScreen').forEach(run);
+  const live = SCN.filter(c => c.found), all = live.flatMap(c => c.objs.filter(o => o.mat.visible).map(o => ({ o, c })));
+  const hits = ray.intersectObjects(all.map(x => x.o.m), false).sort((a, b) => b.object.renderOrder - a.object.renderOrder);
+  for (const h of hits) { const x = all.find(y => y.o.m === h.object), m = (x.c.S.actions || []).filter(a => a.when === 'tapLayer' && a.src === x.o.l.id); if (m.length) return m.forEach(a => run(a, x.c)); }
+  live.forEach(c => (c.S.actions || []).filter(a => a.when === 'tapScreen').forEach(a => run(a, c)));
 });
-function run(a) {
-  const now = performance.now(), o = objs.find(x => x.l.id === a.target);
+function run(a, c) {
+  const now = performance.now(), o = c.objs.find(x => x.l.id === a.target);
   if (a.do === 'sound') { if (a.sound?.file) new Audio(a.sound.file).play().catch(() => {}); return; }
   if (a.do === 'link') { if (/^https?:\/\//.test(a.url || '')) window.open(a.url, '_blank'); return; }
   if (!o) return;
@@ -349,7 +356,7 @@ function composite() {
   cg.drawImage(c, 0, 0, W, H);
 }
 $('#ph').onclick = () => { snap = true; flash(); };
-$('#sw').onclick = () => { t0 = performance.now(); if (audioEl) { audioEl.currentTime = 0; if (found) audioEl.play().catch(() => {}); } };
+$('#sw').onclick = () => { SCN.forEach(c => { if (c.found) { c.t0 = performance.now(); c.objs.forEach(o => o.ts = c.t0); } }); if (audioEl) { audioEl.currentTime = 0; if (anyFound()) audioEl.play().catch(() => {}); } };
 function flash() { const f = document.createElement('div'); f.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:20;transition:opacity .35s'; document.body.append(f); requestAnimationFrame(() => { f.style.opacity = 0; setTimeout(() => f.remove(), 400); }); }
 
 $('#rec').onclick = () => recState ? stopRec() : startRec();

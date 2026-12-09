@@ -6,7 +6,7 @@ Pagine AR: https://mariapinack.github.io/ar-poster/p/<id>/  (motore 8th Wall Eng
 ## Quando l'utente scrive "Pubblica il progetto AR "<nome>""
 1. Chiedi accesso a ~/Downloads (device_request_folder_access), trova `AR-<id>.zip` più recente, device_stage_files.
 2. Estrai in una cartella vuota (controlla che non ci siano percorsi con `..`), copia tutto in `p/<id>/`.
-3. Genera il target 8th Wall: installa una volta `npm pack @8thwall/image-target-cli` + `npm install --omit=dev` in quella cartella, aggiorna i percorsi in `tools/target8.mjs`, poi `node tools/target8.mjs p/<id>`. Elimina `image-targets/target_original.*` e `target_cropped.*`.
+3. Genera il target 8th Wall (più target: project.json ha `scenes`, lo script crea t0.json, t1.json…): installa una volta `npm pack @8thwall/image-target-cli` + `npm install --omit=dev` in quella cartella, aggiorna i percorsi in `tools/target8.mjs`, poi `node tools/target8.mjs p/<id>`. Elimina `image-targets/target_original.*` e `target_cropped.*`.
 4. Sostituisci `p/<id>/index.html` con `p/viewer8-template.html` (lo zip contiene la vecchia pagina MindAR).
 5. Commit + push su main. Poi db_merge su `projects/<id>`: `publishedUrl`, `status: "published"`, `publishedAt` (ms).
 6. Archivio: copia lo zip in `E:\PHOTOSHOP\AR PROJECKT\GITHUB\<NOME>\<NOME>-AR-<id>.zip` (device_request_folder_access + device_commit_files). Lo zip in Download si può cancellare.
@@ -16,4 +16,5 @@ Pagine AR: https://mariapinack.github.io/ar-poster/p/<id>/  (motore 8th Wall Eng
 - Il motore imposta la misura CSS del canvas = pixel reali (zoom x2): `keepCss()` la riporta ogni frame.
 - Vista fotocamera 3:4 con fasce, crop target 3:4 verticale centrato; compensazione in `inner` (scala originalWidth/crop.height).
 - Attribuzione Niantic Spatial richiesta dalla licenza (riga nella schermata iniziale).
+- Più target: la scena attiva sta nei campi principali del progetto, le altre in `scenes` (editor); il viewer crea una scena per target e smista gli eventi per `detail.name`.
 - Sorgenti: tools/editor.src.html, tools/viewer8.src.html, tools/anim.js (lo /*ANIM*/ va sostituito con anim.js).

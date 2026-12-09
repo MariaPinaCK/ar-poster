@@ -12,14 +12,15 @@
    PICTURE: la viewport 3D con il poster e i livelli è l'immagine principale
    COLOUR and TYPE: bianco, grigi freddi, verde acqua Kivicube come accento; Manrope
    LAYOUT: barra icone, pannello risorse, viewport, pannello proprietà */
-:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#1d2329;--mute:#6b7680;--line:#e3e8ec;--acc:#13c39a;--acc2:#0ea683;--accs:#e3f8f2;--warn:#ff8a3d;--red:#e5484d}
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#1d2329;--mute:#6b7680;--line:#e3e8ec;--acc:#13c39a;--acc2:#0ea683;--accs:#e3f8f2;--warn:#ff8a3d;--red:#e5484d;--soft:#eef1f3;--vp:#eef1f4;--hov:#c9d2d9;--dash:#cdd6dc;--off:#cfd8de;--fold:#f1faf7;--ac:#fbfcfd;--md:#fff}
+:root.dark{color-scheme:dark;--bg:#0f1418;--card:#171d22;--ink:#e6ebef;--mute:#8b97a1;--line:#2a333b;--acc2:#2fd8ad;--accs:#123a31;--soft:#222a31;--vp:#12181d;--hov:#3a4650;--dash:#3a4650;--off:#3a4650;--fold:#14261f;--ac:#1b2228;--md:#1a2026}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Manrope,system-ui,sans-serif;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 .btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-weight:700;white-space:nowrap}
-.btn:hover{border-color:#c9d2d9}
+.btn:hover{border-color:var(--hov)}
 .btn.p{background:var(--acc);border-color:var(--acc);color:#fff}.btn.p:hover{background:var(--acc2)}
 .btn.g{background:var(--accs);border-color:transparent;color:var(--acc2)}
 .btn.sm{height:28px;padding:0 10px;font-size:12px}
@@ -33,14 +34,15 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px}
 .logo b{width:30px;height:30px;border-radius:8px;background:linear-gradient(140deg,#2fe0b4,#0ea683);display:grid;place-items:center;color:#fff}
 .sp{flex:1}
+.dk{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--mute);cursor:pointer}
 .hero{padding:34px max(4vw,20px) 10px;display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
 .hero h1{font-size:30px;line-height:1.1;margin:0 0 6px}
 .hero p{margin:0;color:var(--mute);max-width:560px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px;padding:20px max(4vw,20px) 60px}
 .pc{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s;position:relative}
 .pc:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(20,40,60,.08)}
-.pc .cv{aspect-ratio:3/4;background:#e9eef1 center/cover no-repeat;position:relative}
-.pc .st{position:absolute;left:10px;top:10px;font-size:11px;font-weight:800;padding:3px 8px;border-radius:20px;background:#fff;color:var(--mute)}
+.pc .cv{aspect-ratio:3/4;background:var(--soft) center/cover no-repeat;position:relative}
+.pc .st{position:absolute;left:10px;top:10px;font-size:11px;font-weight:800;padding:3px 8px;border-radius:20px;background:var(--card);color:var(--mute)}
 .pc .st.on{background:var(--acc);color:#fff}.pc .st.rq{background:#fff2e8;color:#c45a12}
 .pc .meta{padding:10px 12px;display:flex;align-items:center;gap:8px}
 .pc .meta div{flex:1}
@@ -48,7 +50,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .pc .meta small{color:var(--mute)}
 .pc .del{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--mute)}
 .pc .del:hover{background:#fdecec;color:var(--red)}
-.new{border:2px dashed #cdd6dc;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:280px;color:var(--acc2);font-weight:800}
+.new{border:2px dashed var(--dash);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:280px;color:var(--acc2);font-weight:800}
 .new:hover{border-color:var(--acc);background:var(--accs)}
 .new span{width:52px;height:52px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:28px}
 .note{margin:0 max(4vw,20px);padding:12px 14px;border-radius:10px;background:#fff7ec;color:#8a4b14;font-size:13px}
@@ -67,7 +69,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .pan h3,.props h3{font-size:13px;margin:0 0 10px;display:flex;align-items:center;gap:6px}
 .pan .hint{font-size:12px;color:var(--mute);margin:8px 0 12px}
 .lib{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.th{position:relative;aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:#fff;background-image:linear-gradient(45deg,#eef1f3 25%,transparent 25%,transparent 75%,#eef1f3 75%),linear-gradient(45deg,#eef1f3 25%,transparent 25%,transparent 75%,#eef1f3 75%);background-size:14px 14px;background-position:0 0,7px 7px;overflow:hidden;cursor:pointer}
+.th{position:relative;aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:var(--card);background-image:linear-gradient(45deg,var(--soft) 25%,transparent 25%,transparent 75%,var(--soft) 75%),linear-gradient(45deg,var(--soft) 25%,transparent 25%,transparent 75%,var(--soft) 75%);background-size:14px 14px;background-position:0 0,7px 7px;overflow:hidden;cursor:pointer}
 .th img{width:100%;height:100%;object-fit:contain}
 .th:hover{border-color:var(--acc)}
 .th .x{position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.9);display:none;place-items:center;font-size:14px}
@@ -79,7 +81,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0}
 .bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .2s}
 .ok{color:var(--acc2);font-weight:700}.bad{color:var(--red);font-weight:700}
-.vp{position:relative;min-height:0;background:#eef1f4}
+.vp{position:relative;min-height:0;background:var(--vp)}
 .vp canvas{display:block;width:100%;height:100%}
 .vtool{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:4px;background:var(--card);border-radius:10px;padding:4px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
 .vtool button{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--mute)}
@@ -93,13 +95,13 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .lay{display:flex;flex-direction:column;gap:2px}
 .li{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:8px;cursor:pointer}
 .li:hover{background:var(--bg)}.li.on{background:var(--accs)}
-.li .tb{width:30px;height:30px;border-radius:6px;background:#eef1f3 center/contain no-repeat;flex:none;display:grid;place-items:center;font-weight:800;font-size:12px;color:var(--mute)}
+.li .tb{width:30px;height:30px;border-radius:6px;background:var(--soft) center/contain no-repeat;flex:none;display:grid;place-items:center;font-weight:800;font-size:12px;color:var(--mute)}
 .li span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .li button{width:22px;height:24px;border-radius:6px;display:grid;place-items:center;color:var(--mute)}
-.li button:hover{background:#fff;color:var(--ink)}
+.li button:hover{background:var(--card);color:var(--ink)}
 .li.off span{opacity:.45}
 .li button{display:none}.li button[data-vis],.li:hover button,.li.on button{display:grid}.li span{min-width:40px}
-.li.fold{background:#f1faf7}.li.fold .tb{background:var(--accs);color:var(--acc2)}
+.li.fold{background:var(--fold)}.li.fold .tb{background:var(--accs);color:var(--acc2)}
 .li.kid{margin-left:22px;border-left:2px solid var(--accs);border-radius:0 8px 8px 0}
 .li.kid.empty{font-size:12px;color:var(--mute);padding:8px}
 .li.ldz{outline:2px dashed var(--acc);background:var(--accs)}.lay.ldz{outline:2px dashed var(--line)}
@@ -112,31 +114,51 @@ input[type=color]{width:100%;height:30px;border:1px solid var(--line);border-rad
 input[type=range]{width:100%;accent-color:var(--acc)}
 .fl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
 .sw{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:13px}
-.tgl{appearance:none;width:34px;height:20px;border-radius:20px;background:#cfd8de;position:relative;cursor:pointer;transition:.15s;flex:none}
+.tgl{appearance:none;width:34px;height:20px;border-radius:20px;background:var(--off);position:relative;cursor:pointer;transition:.15s;flex:none}
 .tgl::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
 .tgl:checked{background:var(--acc)}.tgl:checked::after{left:16px}
 .empty{color:var(--mute);font-size:13px;padding:6px 0}
+.tgs{display:flex;flex-direction:column;gap:8px}
+.tgc{position:relative;height:58px;border-radius:12px;background:var(--soft);color:var(--mute);font:700 22px/1 Fredoka,Manrope,sans-serif;text-transform:uppercase;letter-spacing:.02em;text-align:left;padding:0 18px;display:flex;align-items:center;overflow:hidden;border:2px solid transparent}
+.tgc.on{background:var(--acc);color:#fff}
+.tgc i{position:absolute;right:10px;top:8px;bottom:8px;aspect-ratio:3/4;border-radius:6px;background:center/cover;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.tgc .tgx{position:absolute;right:62px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:12px;background:rgba(0,0,0,.15)}.tgc .tgx:hover{background:rgba(0,0,0,.3)}
+.tgc.add{justify-content:center;background:transparent;border:2px solid var(--line);font-size:30px;font-weight:500;color:var(--mute)}
+.tgc.add:hover{border-color:var(--acc);color:var(--acc2)}
+.tgn{position:absolute;pointer-events:none;font:700 34px/1 Fredoka,sans-serif;color:var(--acc)}
+.nbar{position:absolute;left:12px;bottom:14px;display:flex;gap:6px;background:var(--card);border-radius:12px;padding:6px;box-shadow:0 2px 12px rgba(0,0,0,.08);width:min(340px,40%)}
+#home{position:relative}#hMemos{position:absolute;inset:0;pointer-events:none}#hMemos .memo{pointer-events:auto}
+.hbar{position:fixed;left:20px;bottom:18px;z-index:5}
+.nbar input{height:30px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;flex:1;font-size:13px}
+.memo{position:absolute;width:190px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.14);color:#2b2414;font-size:13px;z-index:4}
+.memo .mh{height:22px;border-radius:10px 10px 0 0;cursor:grab;display:flex;justify-content:flex-end;align-items:center;gap:2px;padding:0 4px;background:rgba(0,0,0,.06)}
+.memo .mh:active{cursor:grabbing}.memo .mh button{width:20px;height:18px;border-radius:5px;font-size:11px;color:#5a4d2c;display:grid;place-items:center}.memo .mh button:hover{background:rgba(0,0,0,.1)}
+.pm{border-radius:10px;margin-bottom:8px;color:#2b2414;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.pm .mh{display:flex;align-items:center;gap:2px;height:22px;padding:0 4px;border-radius:10px 10px 0 0;background:rgba(0,0,0,.06);cursor:grab}
+.pm .mh span:first-child{font-size:12px;color:#5a4d2c;padding-left:4px}.pm .mh button{width:20px;height:18px;border-radius:5px;font-size:11px;color:#5a4d2c;display:grid;place-items:center}
+.pm .mt{padding:6px 10px 10px;outline:none;white-space:pre-wrap;word-break:break-word;min-height:30px}.pm.ldz{outline:2px dashed var(--acc)}
+.memo .mt{padding:6px 10px 10px;outline:none;white-space:pre-wrap;word-break:break-word;min-height:34px;line-height:1.4}
 .sl{display:flex;gap:6px;align-items:center}.sl input[type=number]{width:62px;flex:none}
-.ac{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;display:grid;gap:6px;background:#fbfcfd}
+.ac{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;display:grid;gap:6px;background:var(--ac)}
 .ac>label{font-size:11px;font-weight:800;color:var(--mute);text-transform:none;margin-top:2px}
 .ach{display:flex;align-items:center;justify-content:space-between}.ach button{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;color:var(--mute)}.ach button:hover{background:#fdecec;color:var(--red)}
 .inl{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}.inl input{width:64px;flex:none}
 .sum{margin:2px 0 0;font-size:12px;font-weight:700;color:var(--acc2);background:var(--accs);border-radius:8px;padding:6px 8px}
 /* MODALI */
 .mb{position:fixed;inset:0;background:rgba(20,28,36,.45);display:grid;place-items:center;z-index:50;padding:16px}
-.md{background:#fff;border-radius:16px;width:min(560px,100%);max-height:92vh;overflow:auto;padding:24px;position:relative}
+.md{background:var(--md);border-radius:16px;width:min(560px,100%);max-height:92vh;overflow:auto;padding:24px;position:relative}
 .md.w{width:min(880px,100%)}
 .md h2{margin:0 0 16px;font-size:20px}
 .md .cls{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--mute)}
 .md .cls:hover{background:var(--bg)}
 .fld{margin-bottom:14px}.fld>label{display:block;font-weight:700;margin-bottom:6px}
-.drz{border:2px dashed #cdd6dc;border-radius:12px;padding:18px;text-align:center;color:var(--mute);cursor:pointer;display:block}
+.drz{border:2px dashed var(--dash);border-radius:12px;padding:18px;text-align:center;color:var(--mute);cursor:pointer;display:block}
 .drz:hover{border-color:var(--acc);background:var(--accs)}
 .drz img{max-height:200px;max-width:100%;border-radius:8px;display:block;margin:0 auto 8px}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin:0 0 22px;position:relative}
 .steps::before{content:"";position:absolute;left:16%;right:16%;top:13px;height:1px;background:#999}
 .steps div{position:relative}
-.steps i{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid #333;background:#fff;font-style:normal;font-weight:800;font-size:13px}
+.steps i{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);background:var(--md);font-style:normal;font-weight:800;font-size:13px}
 .steps b{display:block;margin-top:8px;font-size:15px}.steps small{color:var(--mute);font-size:12px}
 .pv{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:start}
 .qr{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
@@ -185,15 +207,18 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 
 <!-- HOME -->
 <section id="home">
-  <div class="top"><div class="logo"><b><svg class="i"><use href="#i-tgt"/></svg></b>AR Poster Studio</div><div class="sp"></div><button class="btn p" id="hNew">+ Nuovo progetto</button></div>
+  <div class="top"><label class="dk" title="Modalit\u00e0 scura"><input type="checkbox" class="tgl dkt"><span>Scuro</span></label><div class="logo"><b><svg class="i"><use href="#i-tgt"/></svg></b>AR Poster Studio</div><div class="sp"></div><button class="btn p" id="hNew">+ Nuovo progetto</button></div>
   <div class="hero"><div><h1>I miei poster AR</h1><p>Carica il poster, aggiungi i livelli PNG, animali e fai uscire l'illustrazione dal foglio. Si apre dal telefono con un QR, senza app.</p></div></div>
   <div id="hNote" class="note hide"></div>
   <div class="grid" id="hGrid"></div>
+  <div id="hMemos"></div>
+  <form class="nbar hbar" id="hForm"><input id="hIn" placeholder="Scrivi un'idea e premi Invio\u2026" autocomplete="off"><button class="btn sm p" type="submit">Appunta</button></form>
 </section>
 
 <!-- EDITOR -->
 <section id="ed" class="hide">
   <div class="top">
+    <label class="dk" title="Modalit\u00e0 scura"><input type="checkbox" class="tgl dkt"></label>
     <button class="btn sm" id="eBack" title="I miei progetti"><svg class="i"><use href="#i-back"/></svg>Progetti</button>
     <input class="nm" id="eName" aria-label="Nome progetto">
     <span class="sv" id="eSave"></span>
@@ -208,6 +233,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
       <button data-t="aud"><svg class="i"><use href="#i-aud"/></svg>Audio</button>
       <button data-t="act"><svg class="i"><use href="#i-act"/></svg>Azioni</button>
       <button data-t="tgt"><svg class="i"><use href="#i-tgt"/></svg>Target</button>
+      <button data-t="memo"><svg class="i"><use href="#i-txt"/></svg>Appunti</button>
     </nav>
     <aside class="pan" id="ePan"></aside>
     <main class="vp" id="eVp">
@@ -218,6 +244,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
         <button data-v="front" title="Vista telefono (F)"><svg class="i"><use href="#i-cam"/></svg></button>
       </div>
       <div class="vplay"><button class="btn sm p" id="ePlay"><svg class="i"><use href="#i-play"/></svg>Riproduci animazioni</button><span class="tm" id="eTm">0.0s</span></div>
+      <div class="tgn" id="tgNum">1</div>
       <div class="drop hide" id="eDrop">Rilascia i PNG per aggiungerli come livelli</div>
       <div class="toast hide" id="eToast"></div>
     </main>
@@ -250,6 +277,7 @@ const use = n => window.claude?.use ? window.claude.use(n).catch(() => null) : P
   [db, assets, downloads] = await Promise.all([use('db'), use('assets'), use('downloads')]);
   if (!db) { note('Archivio non disponibile in questa vista: apri l’artefatto su claude.ai da loggata per salvare i progetti.'); renderHome(); return; }
   const tm = setTimeout(() => note('I progetti non rispondono ancora, controlla la connessione.'), 10000);
+  db.doc('meta/homeNotes').get().then(d => { if (d.exists) { homeNotes = JSON.parse(JSON.stringify(d.data().notes || [])); drawHome(); } }).catch(() => {});
   db.collection('projects').orderBy('updated', 'desc').onSnapshot(s => {
     if (!s.metadata.fromCache) { clearTimeout(tm); $('#hNote').classList.add('hide'); }
     projects = s.docs.map(d => ({ id: d.id, ...JSON.parse(JSON.stringify(d.data())) }));
@@ -336,6 +364,43 @@ async function compileTarget() {
 }
 
 /* ---------- APRI / SALVA ---------- */
+/* ---------- PI\u00d9 TARGET: la scena attiva vive nei campi principali, le altre in cur.scenes ---------- */
+const SK = ['target', 'mindAssetId', 'layers', 'actions', 'hint', 'targetScale', 'posterOpacity', 'tname'];
+const pickSc = o => JSON.parse(JSON.stringify(Object.fromEntries(SK.filter(k => o[k] !== undefined).map(k => [k, o[k]]))));
+function syncActive() { if (cur?.scenes) cur.scenes[cur.si || 0] = pickSc(cur); }
+function allScenes() { syncActive(); return cur.scenes || [pickSc(cur)]; }
+function switchScene(i) {
+  if (!cur.scenes || i === (cur.si || 0) || !cur.scenes[i]) return;
+  stopPlay(); syncActive(); const sc = cur.scenes[i];
+  SK.forEach(k => { if (k in sc) cur[k] = JSON.parse(JSON.stringify(sc[k])); else delete cur[k]; }); cur.layers ||= []; cur.actions ||= [];
+  cur.si = i; sel = null; multi = new Set(); hist = [JSON.stringify(cur.layers)];
+  setPoster(); rebuildAll(); renderPan(); renderProps(); frontView(); dirty();
+}
+function addScene() {
+  if (!assets) return toast('Caricamento non disponibile in questa vista');
+  let file = null;
+  modal(`<h2>Nuovo target</h2><p>Carica l'immagine del nuovo target (un altro poster, una carta, una copertina\u2026). Avr\u00e0 i suoi livelli e le sue azioni, e si aprir\u00e0 con lo stesso QR del progetto.</p>
+    <label class="drz" id="sDz"><input type="file" id="sF" accept="image/png,image/jpeg,image/webp" hidden><span id="sDzT">Clicca o trascina qui l'immagine del target.</span></label>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn" data-close>Annulla</button><button class="btn p" id="sGo" disabled>Aggiungi target</button></div>`);
+  const pickF = f => { if (!f || !f.type.startsWith('image/')) return; file = f; $('#sDzT').innerHTML = `<img src="${URL.createObjectURL(f)}" alt="">${esc(f.name)}`; $('#sGo').disabled = false; };
+  $('#sF').onchange = e => pickF(e.target.files[0]); const dz = $('#sDz'); dz.ondragover = e => e.preventDefault(); dz.ondrop = e => { e.preventDefault(); pickF(e.dataTransfer.files[0]); };
+  $('#sGo').onclick = async () => {
+    $('#sGo').disabled = true; $('#sGo').textContent = 'Carico\u2026';
+    try {
+      const up = await upload(file), d = await imgSize(up.url);
+      if (!cur.scenes) { cur.tname ||= 'Target 1'; cur.scenes = [pickSc(cur)]; cur.si = 0; }
+      cur.scenes.push({ target: { assetId: up.id, w: d.w, h: d.h, name: file.name }, mindAssetId: '', layers: [], actions: [], tname: 'Target ' + (cur.scenes.length + 1) });
+      closeModal(); switchScene(cur.scenes.length - 1); compileTarget();
+    } catch (e) { alert2('Caricamento non riuscito: ' + (e.message || e.code || e)); }
+  };
+}
+function delScene(i) {
+  if (!cur.scenes || cur.scenes.length < 2) return;
+  modal(`<h2>Eliminare ${esc(cur.scenes[i].tname || 'Target ' + (i + 1))}?</h2><p>Spariscono il target e i suoi livelli e azioni. Le immagini restano nella libreria.</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-close>Annulla</button><button class="btn p" style="background:var(--red);border-color:var(--red)" id="sDel">Elimina</button></div>`);
+  $('#sDel').onclick = () => { closeModal(); syncActive(); cur.scenes.splice(i, 1); const sc = cur.scenes[0]; cur.si = -1; SK.forEach(k => { if (k in sc) cur[k] = JSON.parse(JSON.stringify(sc[k])); else delete cur[k]; }); cur.si = 0;
+    if (cur.scenes.length === 1) { delete cur.scenes; delete cur.si; } sel = null; multi = new Set(); setPoster(); rebuildAll(); renderPan(); renderProps(); frontView(); dirty(); };
+}
 function openProject(id, data) {
   const p = data || projects.find(x => x.id === id); if (!p) return;
   cur = JSON.parse(JSON.stringify(p)); cur.lib ||= []; cur.layers ||= [];
@@ -344,7 +409,7 @@ function openProject(id, data) {
   $('#eName').value = cur.name; setSave('Salvato');
   initThree(); rebuildAll(); renderPan(); renderProps(); frontView();
 }
-$('#eBack').onclick = async () => { if (saveT) { clearTimeout(saveT); await save(); } stopPlay(); cur = null; $('#ed').classList.add('hide'); $('#home').classList.remove('hide'); renderHome(); };
+$('#eBack').onclick = async () => { if (saveT) { clearTimeout(saveT); await save(); } stopPlay(); cur = null; $('#ed').classList.add('hide'); $('#home').classList.remove('hide'); renderHome(); drawHome(); };
 $('#eName').oninput = e => { cur.name = e.target.value; dirty(); };
 function setSave(t) { $('#eSave').textContent = t; }
 function dirty(now) {
@@ -356,7 +421,7 @@ async function save() {
   saveT = 0; if (!cur || !db) return;
   if (saving) { again = true; return; }
   saving = true; setSave('Salvataggio…');
-  const body = JSON.parse(JSON.stringify(cur)); delete body.id;
+  syncActive(); const body = JSON.parse(JSON.stringify(cur)); delete body.id;
   try { await db.doc('projects/' + cur.id).set(body); setSave('Salvato'); }
   catch (e) { setSave(e.code === 'quota_exceeded' ? 'Archivio pieno' : 'Errore di salvataggio'); }
   saving = false; if (again) { again = false; save(); }
@@ -368,17 +433,23 @@ function undo() {
 }
 
 /* ---------- THREE ---------- */
+let grid = null;
+const isDark = () => document.documentElement.classList.contains('dark');
+function themeScene() { if (!scene) return; scene.background.set(isDark() ? '#12181d' : '#eef1f4'); if (grid) { scene.remove(grid); grid.dispose(); grid = isDark() ? new THREE.GridHelper(6, 60, 0x3a4650, 0x232c34) : new THREE.GridHelper(6, 60, 0xc5ced6, 0xdde3e8); scene.add(grid); } }
+function setDark(on) { document.documentElement.classList.toggle('dark', on); document.querySelectorAll('.dkt').forEach(x => x.checked = on); try { localStorage.setItem('arps-dark', on ? '1' : '0'); } catch { } themeScene(); }
+document.addEventListener('change', e => { if (e.target.classList.contains('dkt')) setDark(e.target.checked); });
+try { setDark(localStorage.getItem('arps-dark') === '1'); } catch { }
 let R, scene, cam, orbit, tc, anchor, poster, objs = {}, ray = new THREE.Raycaster(), loader = new THREE.TextureLoader(), clock = 0;
 function initThree() {
   if (R) { setPoster(); return; }
   const vp = $('#eVp');
   R = new THREE.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.outputColorSpace = THREE.SRGBColorSpace;
   vp.prepend(R.domElement);
-  scene = new THREE.Scene(); scene.background = new THREE.Color('#eef1f4');
-  cam = new THREE.PerspectiveCamera(45, 1, .01, 100);
-  const grid = new THREE.GridHelper(6, 60, 0xc5ced6, 0xdde3e8); scene.add(grid);
+  scene = new THREE.Scene(); scene.background = new THREE.Color(isDark() ? '#12181d' : '#eef1f4');
+  cam = new THREE.PerspectiveCamera(45, 1, .01, 500);
+  grid = new THREE.GridHelper(6, 60, 0xc5ced6, 0xdde3e8); scene.add(grid); themeScene();
   anchor = new THREE.Group(); anchor.rotation.x = -Math.PI / 2; scene.add(anchor);
-  orbit = new OrbitControls(cam, R.domElement); orbit.enableDamping = true; orbit.target.set(0, 0, 0);
+  orbit = new OrbitControls(cam, R.domElement); orbit.enableDamping = true; orbit.target.set(0, 0, 0); orbit.minDistance = .15; orbit.maxDistance = 25; orbit.zoomSpeed = .6;
   tc = new TransformControls(cam, R.domElement); tc.setSize(.8);
   tc.addEventListener('dragging-changed', e => { orbit.enabled = !e.value; if (!e.value) { dirty(); if (grp) attach(); } });
   tc.addEventListener('objectChange', () => grp ? (groupBack(), syncInputs()) : readBack());
@@ -393,7 +464,8 @@ function initThree() {
 function fit() { const vp = $('#eVp'), w = vp.clientWidth, h = vp.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
 function setPoster() {
   if (poster) { anchor.remove(poster); poster.geometry.dispose(); poster.material.map?.dispose(); poster.material.dispose(); }
-  const t = cur.target, h = t.h / t.w, tex = loader.load(blob(t.assetId)); tex.colorSpace = THREE.SRGBColorSpace;
+  const t = cur.target, h = t.h / t.w, tex = new THREE.Texture(); tex.colorSpace = THREE.SRGBColorSpace;
+  { let n = 0; const go = () => { const im = new Image(); im.onload = () => { tex.image = im; tex.needsUpdate = true; }; im.onerror = () => { if (++n < 8) setTimeout(go, 800); }; im.src = blob(t.assetId) + (n ? '?r=' + n : ''); }; go(); } // appena caricato il file pu\u00f2 non essere ancora pronto: riprova
   poster = new THREE.Mesh(new THREE.PlaneGeometry(1, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: cur.posterOpacity ?? 1, depthWrite: (cur.posterOpacity ?? 1) > .95, alphaTest: .5 }));
   poster.position.z = -.002; poster.renderOrder = 0; const k = cur.targetScale || 1; poster.scale.set(k, k, 1); anchor.add(poster); setPortal(); applyPlan();
 }
@@ -575,6 +647,7 @@ function loop() {
     if (o.line) o.line.visible = !playing;
   }
   if (playing) for (const a of cur.actions || []) if (a.when === 'after' && !a._f && t >= (+a.sec || 0)) { a._f = 1; run(a); }
+  if (poster && cur) { const h = cur.target.h / cur.target.w * (cur.targetScale || 1) / 2, v = new THREE.Vector3((cur.targetScale || 1) / 2 + .06, h, 0); anchor.localToWorld(v); v.project(cam); const el = $('#tgNum'), c = R.domElement; el.style.left = ((v.x + 1) / 2 * c.clientWidth) + 'px'; el.style.top = ((1 - v.y) / 2 * c.clientHeight) + 'px'; el.style.display = v.z < 1 ? '' : 'none'; el.textContent = (cur.si || 0) + 1; }
   R.render(scene, cam);
 }
 function seqFrame(l, tex, t, r) {
@@ -610,6 +683,45 @@ $('#eTool').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.v) { const t = cam.position.y > 1.6 * Math.max(1, cur.target.h / cur.target.w) && Math.abs(cam.position.z) < .05; t ? frontView() : topView(); return; }
   tc.setMode(b.dataset.m); document.querySelectorAll('#eTool [data-m]').forEach(x => x.classList.toggle('on', x === b));
+};
+
+/* ---------- APPUNTI (idee, solo editor) ---------- */
+const MC = ['#fff1a8', '#ffd6e0', '#cdeffd', '#d7f5d0'];
+// appunti del progetto: lista nel pannello a sinistra, riordinabile trascinando
+function renderMemoPan(P) {
+  const L = cur.notes ||= [];
+  P.innerHTML = `<h3>${ic('txt')}Appunti del progetto</h3>
+    <form id="nForm" style="display:flex;gap:6px;margin-bottom:12px"><input type="text" id="nIn" placeholder="Scrivi un'idea e premi Invio\u2026" autocomplete="off"><button class="btn sm p" type="submit">Appunta</button></form>
+    <div id="mList">${L.map((n, i) => `<div class="pm" draggable="true" data-mi="${i}" style="background:${MC[n.c || 0]}"><div class="mh"><span>\u2261</span><span class="sp"></span><button data-mc="${i}" title="Colore">\u25cf</button><button data-mx="${i}" title="Elimina">\u2715</button></div><div class="mt" contenteditable="true" spellcheck="false" data-mt="${i}">${esc(n.text)}</div></div>`).join('') || '<div class="empty">Nessun appunto: scrivi la prima idea qui sopra.</div>'}</div>
+    <p class="hint">Trascina un appunto per cambiarne l'ordine. Restano nel progetto e non finiscono nella pagina AR.</p>`;
+}
+function drawMemos(box, list, save, area) {
+  box.innerHTML = '';
+  list.forEach(n => {
+    const el = document.createElement('div'); el.className = 'memo'; el.style.left = n.x + '%'; el.style.top = n.y + '%'; el.style.background = MC[n.c || 0];
+    el.innerHTML = `<div class="mh"><button data-mc title="Colore">\u25cf</button><button data-mx title="Elimina">\u2715</button></div><div class="mt" contenteditable="true" spellcheck="false"></div>`;
+    el.querySelector('.mt').textContent = n.text;
+    el.querySelector('.mt').oninput = e => { n.text = e.target.innerText; save(); };
+    el.querySelector('[data-mx]').onclick = () => { list.splice(list.indexOf(n), 1); drawMemos(box, list, save, area); save(); };
+    el.querySelector('[data-mc]').onclick = () => { n.c = ((n.c || 0) + 1) % MC.length; el.style.background = MC[n.c]; save(); };
+    const h = el.querySelector('.mh');
+    h.onpointerdown = e => {
+      if (e.target.closest('button')) return; h.setPointerCapture(e.pointerId);
+      const vp = { width: area.clientWidth, height: area.scrollHeight || area.clientHeight }, ox = e.clientX - el.offsetLeft, oy = e.clientY - el.offsetTop;
+      h.onpointermove = m => { n.x = Math.max(0, Math.min(92, (m.clientX - ox) / vp.width * 100)); n.y = Math.max(0, Math.min(92, (m.clientY - oy) / vp.height * 100)); el.style.left = n.x + '%'; el.style.top = n.y + '%'; };
+      h.onpointerup = () => { h.onpointermove = null; save(); };
+    };
+    box.append(el);
+  });
+}
+// appunti della pagina progetti: salvati in meta/homeNotes
+let homeNotes = [], hT = 0, hSaving = false;
+const saveHome = () => { clearTimeout(hT); hT = setTimeout(async () => { if (!db || hSaving) return; hSaving = true; try { await db.doc('meta/homeNotes').set({ notes: JSON.parse(JSON.stringify(homeNotes)) }); } catch { } hSaving = false; }, 600); };
+const drawHome = () => drawMemos($('#hMemos'), homeNotes, saveHome, $('#home'));
+$('#hForm').onsubmit = e => {
+  e.preventDefault(); const t = $('#hIn').value.trim(); if (!t) return; if (!db) return note('Serve l\u2019archivio per salvare gli appunti.');
+  const k = homeNotes.length; homeNotes.push({ id: uid(), text: t, x: 70 + (k % 3) * 4, y: 14 + (k % 6) * 9, c: k % MC.length });
+  $('#hIn').value = ''; drawHome(); saveHome();
 };
 
 /* ---------- LIVELLI ---------- */
@@ -665,6 +777,7 @@ function renderPan() {
     ${cur.lib.length ? `<button class="btn sm g up" id="pAll">Aggiungi tutte come livelli</button>` : ''}
     <div class="lib">${cur.lib.map(a => `<div class="th" draggable="true" data-a="${esc(a.id)}" title="${esc(a.name)}"><img src="${blob(esc(a.id))}" alt="${esc(a.name)}" loading="lazy">${a.kind === 'seq' ? `<span class="u" style="left:auto;right:4px;bottom:4px;background:#1d2329">\u25b6 ${a.frames.length}</span>` : ''}${used.has(a.id) ? '<span class="u">in scena</span>' : ''}<button class="x" data-rm="${esc(a.id)}" title="Rimuovi dalla libreria">✕</button></div>`).join('') || '<div class="empty">Nessuna immagine ancora.</div>'}</div>`;
   if (tab === 'act') renderActs(P);
+  if (tab === 'memo') renderMemoPan(P);
   if (tab === 'txt') P.innerHTML = `<h3>${ic('txt')}Testo</h3><p class="hint">Titoli e riquadri descrittivi, come le schede delle creature marine.</p>
     <button class="btn up" data-tx="title" style="margin-bottom:8px">+ Titolo</button><button class="btn up" data-tx="cap">+ Riquadro descrizione</button>`;
   if (tab === 'aud') { const a = cur.audio; P.innerHTML = `<h3>${ic('aud')}Audio di sottofondo</h3><p class="hint">Parte quando il poster viene inquadrato (dopo il tocco iniziale sul telefono).</p>
@@ -693,6 +806,8 @@ $('#ePan').addEventListener('click', e => {
 
   if (e.target.closest('#tRe')) { compiling = null; compileTarget(); }
   if (e.target.closest('#aX')) { cur.audio = null; dirty(); renderPan(); }
+  const mx = e.target.closest('[data-mx]'); if (mx) { cur.notes.splice(+mx.dataset.mx, 1); dirty(); return renderPan(); }
+  const mc = e.target.closest('[data-mc]'); if (mc) { const n = cur.notes[+mc.dataset.mc]; n.c = ((n.c || 0) + 1) % MC.length; dirty(); return renderPan(); }
   if (e.target.closest('#aAdd')) { (cur.actions ||= []).push({ id: uid(), when: 'tapScreen', do: 'show', target: '', sec: 2, sec2: 2, order: 'rand', then: 'stop', stopOn: 'rand', exclude: '' }); dirty(); renderPan(); }
   const ad = e.target.closest('[data-adel]'); if (ad) { cur.actions.splice(+ad.dataset.adel, 1); dirty(); renderPan(); }
   if (e.target.closest('#aCard')) {
@@ -714,7 +829,17 @@ $('#ePan').addEventListener('change', async e => {
   if (t.id === 'pMask' && t.files[0]) { const f = t.files[0]; try { const up = await upload(f); cur.portal.maskAssetId = up.id; cur.portal.maskName = f.name; setPortal(); dirty(); renderPan(); } catch { toast('Maschera non caricata'); } }
   if (t.id === 'tF' && t.files[0]) { const f = t.files[0]; try { const up = await upload(f), d = await imgSize(up.url); cur.target = { assetId: up.id, w: d.w, h: d.h, name: f.name }; cur.mindAssetId = ''; setPoster(); dirty(true); compiling = null; compileTarget(); } catch (er) { toast('Poster non caricato'); } }
 });
+$('#ePan').addEventListener('submit', e => {
+  if (e.target.id !== 'nForm') return; e.preventDefault(); const t = $('#nIn').value.trim(); if (!t) return;
+  (cur.notes ||= []).unshift({ id: uid(), text: t, c: cur.notes.length % MC.length }); dirty(); renderPan(); $('#nIn')?.focus();
+});
+let dragM = null;
+$('#ePan').addEventListener('dragstart', e => { const m = e.target.closest('[data-mi]'); if (m) { dragM = +m.dataset.mi; e.dataTransfer.effectAllowed = 'move'; } });
+$('#ePan').addEventListener('dragover', e => { if (dragM == null) return; const m = e.target.closest('[data-mi]'); if (!m) return; e.preventDefault(); document.querySelectorAll('.pm.ldz').forEach(x => x.classList.remove('ldz')); m.classList.add('ldz'); });
+$('#ePan').addEventListener('drop', e => { if (dragM == null) return; const m = e.target.closest('[data-mi]'); e.preventDefault(); if (m) { const L = cur.notes, [n] = L.splice(dragM, 1); L.splice(+m.dataset.mi, 0, n); dirty(); } dragM = null; renderPan(); });
+$('#ePan').addEventListener('dragend', () => { dragM = null; document.querySelectorAll('.pm.ldz').forEach(x => x.classList.remove('ldz')); });
 $('#ePan').addEventListener('input', e => {
+  if (e.target.dataset.mt != null) { cur.notes[+e.target.dataset.mt].text = e.target.innerText; return dirty(); }
   const k = e.target.dataset.ak, c = e.target.closest('.ac');
   if (k && c) { const a = cur.actions[+c.dataset.i]; a[k] = e.target.type === 'number' ? parseFloat(e.target.value) || 0 : e.target.value; if (['when', 'do', 'then', 'stopOn'].includes(k)) renderPan(); else c.querySelector('.sum').textContent = sum(a); return dirty(); }
   if (e.target.id === 'aHint') { cur.hint = e.target.value; return dirty(); }
@@ -819,6 +944,12 @@ function toast(t) { const el = $('#eToast'); el.textContent = t; el.classList.re
 const opt = (o, v) => Object.entries(o).map(([k, n]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${n}</option>`).join('');
 const sld = (k, mn, mx, st = .01) => `<div class="sl"><input type="range" min="${mn}" max="${mx}" step="${st}" data-k="${k}"><input type="number" min="${mn}" step="${st}" data-k="${k}"></div>`;
 const num = (k, st = .01) => `<input type="number" step="${st}" data-k="${k}">`;
+// schede dei target (solo interfaccia per ora: il progetto ha un target)
+function targetsUI() {
+  const list = cur.scenes || [cur], si = cur.si || 0;
+  return `<div class="sec tgs">${list.map((t, i) => { const sc = i === si ? cur : t; return `<button class="tgc ${i === si ? 'on' : ''}" data-tg="${i}" title="${i === si ? 'Target attivo' : 'Passa a questo target'}"><span>${esc(sc.tname || 'Target ' + (i + 1))}</span>${list.length > 1 && i === si ? `<b class="tgx" data-tgx="${i}" title="Elimina target">\u2715</b>` : ''}${sc.target?.assetId ? `<i style="background-image:url('${blob(esc(sc.target.assetId))}')"></i>` : ''}</button>`; }).join('')}
+    <button class="tgc add" id="tgAdd" title="Aggiungi un target">+</button></div>`;
+}
 function renderProps() {
   if (!cur) return; calcHidden();
   const rev = [...cur.layers].reverse();
@@ -833,7 +964,7 @@ function renderProps() {
   const list = `<div class="sec"><h3>Livelli <span style="color:var(--mute);font-weight:600">(${cur.layers.length})</span><span class="sp"></span><button class="btn sm g" id="lMask" title="Nuova maschera">+ Maschera</button></h3><div class="lay" id="lay">${tree || '<div class="empty">Carica dei PNG dal pannello Immagini o trascinali sulla scena.</div>'}</div></div>`;
   const l = cur.layers.find(x => x.id === sel);
   let body;
-  if (multi.size > 1) { $('#eProps').innerHTML = list + `<div class="sec"><h3>${multi.size} livelli selezionati</h3>
+  if (multi.size > 1) { $('#eProps').innerHTML = targetsUI() + list + `<div class="sec"><h3>${multi.size} livelli selezionati</h3>
     <p class="hint" style="font-size:12px;color:var(--mute)">Usa il gizmo nella scena (W sposta, E ruota, R scala) per muoverli tutti insieme. Shift+clic su un livello per aggiungerlo o toglierlo dalla selezione.</p>
     <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" id="gDup">${ic('dup')}Duplica</button><button class="btn sm" id="gFlip">${ic('flip')}Specchia</button><button class="btn sm" id="gDel">${ic('del')}Elimina</button></div></div>`; return; }
   if (!l) body = `<div class="sec"><h3>Impostazioni scena</h3>
@@ -887,7 +1018,7 @@ function renderProps() {
       <div class="fl"><label>Ampiezza</label><input type="range" min="0" max="3" step=".1" data-k="anim.amp"></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm g" id="lPrev">${ic('play')}Prova l'animazione</button><button class="btn sm" id="lAll" title="Copia questa animazione su tutti i livelli">${ic('chk')}Applica a tutti</button></div></div>`;
   }
-  $('#eProps').innerHTML = list + body; syncInputs();
+  $('#eProps').innerHTML = targetsUI() + list + body; syncInputs();
 }
 const getK = (o, k) => k.split('.').reduce((a, b) => a?.[b], o);
 function setK(o, k, v) { const p = k.split('.'), last = p.pop(); const t = p.reduce((a, b) => a[b], o); t[last] = v; }
@@ -942,6 +1073,8 @@ $('#eProps').addEventListener('click', e => {
   let id;
   if (id = g('vis')) { e.stopPropagation(); const l = cur.layers.find(x => x.id === id); l.visible = l.visible === false; attach(); renderProps(); return dirty(); }
   if (e.target.closest('#lMask')) return addMask();
+  if (e.target.closest('#tgAdd')) return addScene();
+  { const x = e.target.closest('[data-tgx]'); if (x) { e.stopPropagation(); return delScene(+x.dataset.tgx); } const t = e.target.closest('[data-tg]'); if (t) return switchScene(+t.dataset.tg); }
   if (e.target.closest('#mClip')) { clipOff = !clipOff; applyPlan(); return renderProps(); }
   if (id = g('up')) { e.stopPropagation(); return move(id, 1); }
   if (id = g('ldup')) { e.stopPropagation(); return dupLayer(id); }
@@ -967,7 +1100,7 @@ $('#eProps').addEventListener('click', e => {
 
 });
 document.addEventListener('keydown', e => {
-  if (!cur || $('#ed').classList.contains('hide') || e.target.closest('input,textarea,select')) return;
+  if (!cur || $('#ed').classList.contains('hide') || e.target.closest('input,textarea,select,[contenteditable]')) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return undo(); }
   if ((e.key === 'Delete' || e.key === 'Backspace') && sel) { e.preventDefault(); if (multi.size > 1) { [...multi].forEach(delLayer); multi = new Set(); return; } return delLayer(sel); }
   const m = { w: 'translate', e: 'rotate', r: 'scale' }[e.key.toLowerCase()];
@@ -1020,25 +1153,27 @@ $('#ePub').onclick = async () => {
 };
 async function buildZip(prog) {
   const z = new JSZip(), done = {}, ext = (n, d) => ((n || '').match(/\.(\w+)$/)?.[1] || d).toLowerCase();
-  const steps = 2 + cur.layers.length + (cur.audio ? 1 : 0); let n = 0; const tick = () => prog(Math.round(++n / steps * 90));
+  const SC = allScenes(), steps = 1 + SC.reduce((a, sc) => a + 1 + (sc.layers || []).length, 0) + (cur.audio ? 1 : 0); let n = 0; const tick = () => prog(Math.round(++n / steps * 90));
   const get = async (id, name) => { if (done[id]) return done[id]; const r = await fetch(blob(id)); if (!r.ok) throw new Error('file mancante (' + name + ')'); z.file(name, await r.blob()); return done[id] = name; };
-  const t = cur.target;
-  const out = { id: cur.id, name: cur.name, desc: cur.desc || '', replay: cur.replay !== false, target: { w: t.w, h: t.h, file: await get(t.assetId, 'target.' + ext(t.name, 'jpg')) }, mind: null, layers: [], audio: null };
-  tick();
-  if (cur.mindAssetId) { try { const j = await (await fetch(blob(cur.mindAssetId))).json(); const b = atob(j.mind), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); z.file('target.mind', u); out.mind = 'target.mind'; } catch { } }
-  tick();
-  for (const [i, l] of cur.layers.entries()) {
-    const c = JSON.parse(JSON.stringify(l)); delete c._t;
-    if (l.type === 'image') { const it = cur.lib.find(a => a.id === l.assetId); c.file = await get(l.assetId, `layers/${String(i).padStart(2, '0')}-${l.id}.${ext(it?.name, 'png')}`); delete c.assetId; }
-    if (l.type === 'mask' && l.maskAssetId) { c.maskFile = await get(l.maskAssetId, `masks/${l.id}.png`); delete c.maskAssetId; }
-    if (l.type === 'seq') { c.files = []; for (const [k, id] of l.frames.entries()) c.files.push(await get(id, `layers/${String(i).padStart(2, '0')}-${l.id}/f${String(k).padStart(3, '0')}.png`)); delete c.frames; }
-    out.layers.push(c); tick();
-  }
+  const scene = async (sc, k) => { // k = '' per il primo target (compatibile), 's1-' ... per gli altri
+    const t = sc.target, o = { name: sc.tname || '', target: { w: t.w, h: t.h, file: await get(t.assetId, k + 'target.' + ext(t.name, 'jpg')) }, layers: [], targetScale: sc.targetScale || 1, hint: sc.hint || '' };
+    tick();
+    for (const [i, l] of (sc.layers || []).entries()) {
+      const c = JSON.parse(JSON.stringify(l)); delete c._t; delete c._a;
+      if (l.type === 'image') { const it = cur.lib.find(a => a.id === l.assetId); c.file = await get(l.assetId, `layers/${k}${String(i).padStart(2, '0')}-${l.id}.${ext(it?.name, 'png')}`); delete c.assetId; }
+      if (l.type === 'mask' && l.maskAssetId) { c.maskFile = await get(l.maskAssetId, `masks/${l.id}.png`); delete c.maskAssetId; }
+      if (l.type === 'seq') { c.files = []; for (const [q, id] of l.frames.entries()) c.files.push(await get(id, `layers/${k}${String(i).padStart(2, '0')}-${l.id}/f${String(q).padStart(3, '0')}.png`)); delete c.frames; }
+      o.layers.push(c); tick();
+    }
+    o.actions = JSON.parse(JSON.stringify(sc.actions || [])).map(a => { delete a._f; return a; });
+    for (const a of o.actions) if (a.sound?.assetId) a.sound = { file: await get(a.sound.assetId, `sounds/${a.id}.${ext(a.sound.name, 'mp3')}`) };
+    return o;
+  };
+  const scenes = []; for (const [i, sc] of SC.entries()) scenes.push(await scene(sc, i ? `s${i}-` : ''));
+  const s0 = scenes[0];
+  const out = { id: cur.id, name: cur.name, desc: cur.desc || '', replay: cur.replay !== false, target: s0.target, mind: null, layers: s0.layers, actions: s0.actions, hint: s0.hint, targetScale: s0.targetScale, audio: null };
+  if (SC.length > 1) out.scenes = scenes;
   if (cur.audio) { out.audio = { file: await get(cur.audio.assetId, 'audio.' + ext(cur.audio.name, 'mp3')), loop: !!cur.audio.loop, vol: cur.audio.vol ?? .8 }; tick(); }
-  if (cur.portal?.on) { out.portal = JSON.parse(JSON.stringify(cur.portal)); if (out.portal.mode === 'mask' && out.portal.maskAssetId) out.portal.maskFile = await get(out.portal.maskAssetId, 'portal-mask.png'); delete out.portal.maskAssetId; }
-  out.targetScale = cur.targetScale || 1;
-  out.hint = cur.hint || ''; out.actions = JSON.parse(JSON.stringify(cur.actions || [])).map(a => { delete a._f; return a; });
-  for (const a of out.actions) if (a.sound?.assetId) a.sound = { file: await get(a.sound.assetId, `sounds/${a.id}.${ext(a.sound.name, 'mp3')}`) };
   z.file('project.json', JSON.stringify(out, null, 1)); z.file('index.html', VIEWER);
   const b = await z.generateAsync({ type: 'blob', compression: 'STORE' }); prog(100); return b;
 }
