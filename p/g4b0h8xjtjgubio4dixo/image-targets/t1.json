@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets/t1_luminance.png",
+  "metadata": null,
+  "name": "t1",
+  "type": "PLANAR",
+  "properties": {
+    "left": 4,
+    "top": 0,
+    "width": 2519,
+    "height": 3359,
+    "isRotated": false,
+    "originalWidth": 2527,
+    "originalHeight": 3359
+  },
+  "resources": {
+    "originalImage": "t1_original.png",
+    "croppedImage": "t1_cropped.png",
+    "thumbnailImage": "t1_thumbnail.png",
+    "luminanceImage": "t1_luminance.png"
+  },
+  "created": 1796782167198,
+  "updated": 1796782167198
+}

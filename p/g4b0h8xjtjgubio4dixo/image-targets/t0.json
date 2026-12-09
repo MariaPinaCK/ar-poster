@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets/t0_luminance.jpg",
+  "metadata": null,
+  "name": "t0",
+  "type": "PLANAR",
+  "properties": {
+    "left": 24,
+    "top": 0,
+    "width": 1953,
+    "height": 2604,
+    "isRotated": false,
+    "originalWidth": 2000,
+    "originalHeight": 2604
+  },
+  "resources": {
+    "originalImage": "t0_original.jpg",
+    "croppedImage": "t0_cropped.jpg",
+    "thumbnailImage": "t0_thumbnail.jpg",
+    "luminanceImage": "t0_luminance.jpg"
+  },
+  "created": 1796782166902,
+  "updated": 1796782166902
+}

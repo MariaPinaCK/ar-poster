@@ -449,7 +449,13 @@ function initThree() {
   cam = new THREE.PerspectiveCamera(45, 1, .01, 500);
   grid = new THREE.GridHelper(6, 60, 0xc5ced6, 0xdde3e8); scene.add(grid); themeScene();
   anchor = new THREE.Group(); anchor.rotation.x = -Math.PI / 2; scene.add(anchor);
-  orbit = new OrbitControls(cam, R.domElement); orbit.enableDamping = true; orbit.target.set(0, 0, 0); orbit.minDistance = .15; orbit.maxDistance = 25; orbit.zoomSpeed = .6;
+  orbit = new OrbitControls(cam, R.domElement); orbit.enableDamping = true; orbit.target.set(0, 0, 0); orbit.maxDistance = 60; orbit.enableZoom = false;
+  // zoom con la rotella gestito qui: ogni tacca = passo fisso (alcuni mouse mandano valori enormi e facevano saltare la vista)
+  R.domElement.addEventListener('wheel', e => {
+    e.preventDefault(); const d = Math.max(-120, Math.min(120, e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1)));
+    const off = cam.position.clone().sub(orbit.target), len = Math.max(.05, Math.min(60, off.length() * Math.exp(d * .0012)));
+    cam.position.copy(orbit.target).add(off.setLength(len)); orbit.update();
+  }, { passive: false });
   tc = new TransformControls(cam, R.domElement); tc.setSize(.8);
   tc.addEventListener('dragging-changed', e => { orbit.enabled = !e.value; if (!e.value) { dirty(); if (grp) attach(); } });
   tc.addEventListener('objectChange', () => grp ? (groupBack(), syncInputs()) : readBack());
@@ -543,8 +549,16 @@ function attach() {
   }
   grp = null; const o = sel && objs[sel]; if (o && cur.layers.find(l => l.id === sel)?.visible !== false) tc.attach(o.mesh); else tc.detach();
 }
+let shiftDown = false;
+addEventListener('keydown', e => { if (e.key === 'Shift') shiftDown = true; });
+addEventListener('keyup', e => { if (e.key === 'Shift') shiftDown = false; });
+addEventListener('blur', () => shiftDown = false);
 function groupBack() {
-  if (!grp) return; pivot.updateMatrix(); const d = new THREE.Matrix4().multiplyMatrices(pivot.matrix, grp.inv), D = 180 / Math.PI;
+  if (!grp) return;
+  if (shiftDown && tc.mode === 'scale') { // Shift: scala proporzionale, prende l'asse che stai trascinando
+    const s = pivot.scale, v = [s.x, s.y, s.z].reduce((a, b) => Math.abs(b - 1) > Math.abs(a - 1) ? b : a, 1); s.setScalar(v);
+  }
+  pivot.updateMatrix(); const d = new THREE.Matrix4().multiplyMatrices(pivot.matrix, grp.inv), D = 180 / Math.PI;
   const p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), eu = new THREE.Euler();
   for (const it of grp.items) {
     const l = cur.layers.find(x => x.id === it.id); if (!l) continue;
